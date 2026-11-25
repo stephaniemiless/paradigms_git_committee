@@ -64,4 +64,29 @@ head(flattened_indicator, 5)
 asthma_measures <- list_measures(content_area = 3) # retrieving from EPHTrackR package
 
 View(asthma_measures)
+
+head(asthma_measures, 5)
+```
+
+## Retrieving Prevalence Data from the API
+```{r}
+# retrieving data for prevalence rates by state (counties, states for all available years (2018-2023))
+prevalence_url <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/1120/2/all/all/1/2023,2022,2021,2020,2019,2018/0/0"
+
+prev_response <- GET(prevalence_url)
+
+status_code(prev_response)
+
+prev_indicator_text <- content(
+  prev_response,
+  "text",
+  encoding = "UTF-8"
+)
+
+flattened_prevalence <- fromJSON(
+  content(prev_response, "text"),
+  flatten = TRUE
+)
+
+head(flattened_prevalence, 5)
 ```
