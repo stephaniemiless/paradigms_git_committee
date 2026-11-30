@@ -84,9 +84,112 @@ prev_indicator_text <- content(
 )
 
 flattened_prevalence <- fromJSON(
-  content(prev_response, "text"),
+  prev_indicator_text,
   flatten = TRUE
 )
 
 head(flattened_prevalence, 5)
+```
+
+## Retrieving data for Emergency Department Visits
+
+### Age-Adjusted Emergency Department Visits (By State)
+
+```{r}
+# retrieving data for age-adjusted emergency department visit (by state, all years)
+
+age_adjust_emt_rate <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/437/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016,2015,2014,2013,2012,2011,2010,2009,2008,2007,2006,2005,2004,2003,2002,2001,2000/0/0"
+
+age_adjust_emt_resp <- GET(age_adjust_emt_rate)
+
+# checking to see if data retrieval was successful
+status_code(age_adjust_emt_resp)
+
+age_adjust_emt_rate_text <- content(
+  age_adjust_emt_resp,
+  "text",
+  encoding = "UTF-8"
+)
+
+flattened_age_adjust_emt_rate <- fromJSON(
+  age_adjust_emt_rate_text,
+  flatten = TRUE
+)
+
+head(flattened_age_adjust_emt_rate, 5)
+
+```
+
+### Crude Rate for Emergency Department Visits by State
+
+```{r}
+crude_emt_rate_data <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/436/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016,2015,2014,2013,2012,2011,2010,2009,2008,2007,2006,2005,2004,2003,2002,2001,2000/0/0"
+
+crude_emt_rate <- GET(crude_emt_rate_data)
+
+# checking to see if data retrieval was successful
+status_code(crude_emt_rate)
+
+crude_emt_rate_text <- content(
+  crude_emt_rate,
+  "text",
+  encoding = "UTF-8"
+)
+
+flattened_crude_emt_rate <- fromJSON(
+  crude_emt_rate_text,
+  flatten = TRUE
+)
+
+head(flattened_crude_emt_rate, 5)
+```
+
+## Retrieving Data for Hospitalizations for Asthma
+
+### Age Adjusted Rate for per 10,000 population (National By State)
+```{r}
+age_hosp_rate_data <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/103/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016,2015,2014,2013,2012,2011,2010,2009,2008,2007,2006,2005,2004,2003,2002,2001,2000/0/0"
+
+age_hosp_rate <- GET(age_hosp_rate_data)
+
+# checking to see if data retrieval was successful
+status_code(age_hosp_rate)
+
+age_hosp_rate_text <- content(
+  age_hosp_rate,
+  "text",
+  encoding = "UTF-8"
+)
+
+flattened_age_hosp_rate <- fromJSON(
+  age_hosp_rate_text,
+  flatten = TRUE
+)
+
+head(flattened_age_hosp_rate, 5)
+```
+
+
+### Crude Rate per 10,000 population (National By State)
+
+```{r}
+crude_hosp_rate_data <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/101/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016,2015,2014,2013,2012,2011,2010,2009,2008,2007,2006,2005,2004,2003,2002,2001,2000/0/0"
+
+crude_hosp_rate <- GET(crude_hosp_rate_data)
+
+# checking to see if data retrieval was successful
+status_code(crude_hosp_rate)
+
+crude_hosp_rate_text <- content(
+  crude_hosp_rate,
+  "text",
+  encoding = "UTF-8"
+)
+
+flattened_crude_hosp_rate <- fromJSON(
+  crude_hosp_rate_text,
+  flatten = TRUE
+)
+
+head(flattened_crude_hosp_rate, 5)
 ```
