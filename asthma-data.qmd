@@ -45,27 +45,6 @@ response <- GET(cdc_url)
 
 # checking the request status
 status_code(response)
-
-
-# Inspect the response
-indicator_text <- content(
-  response,
-  "text",
-  encoding = "UTF-8"
-)
-
-flattened_indicator <- fromJSON(
-  content(response, "text"),
-  flatten = TRUE
-)
-
-head(flattened_indicator, 5)
-
-asthma_measures <- list_measures(content_area = 3) # retrieving from EPHTrackR package
-
-View(asthma_measures)
-
-head(asthma_measures, 5)
 ```
 
 ## Retrieving Prevalence Data from the API
@@ -88,7 +67,7 @@ flattened_prevalence <- fromJSON(
   flatten = TRUE
 )
 
-head(flattened_prevalence, 5)
+prevalence_tbl <- flattened_prevalence$tableResult
 ```
 
 ## Retrieving data for Emergency Department Visits
@@ -116,7 +95,7 @@ flattened_age_adjust_emt_rate <- fromJSON(
   flatten = TRUE
 )
 
-head(flattened_age_adjust_emt_rate, 5)
+age_adjust_emt_tbl <- flattened_age_adjust_emt_rate$tableResult
 
 ```
 
@@ -141,7 +120,7 @@ flattened_crude_emt_rate <- fromJSON(
   flatten = TRUE
 )
 
-head(flattened_crude_emt_rate, 5)
+crude_emt_tbl <- flattened_crude_emt_rate$tableResult
 ```
 
 ## Retrieving Data for Hospitalizations for Asthma
@@ -166,7 +145,7 @@ flattened_age_hosp_rate <- fromJSON(
   flatten = TRUE
 )
 
-head(flattened_age_hosp_rate, 5)
+age_adj_hosp_tabl <- flattened_age_hosp_rate$tableResult
 ```
 
 
@@ -192,4 +171,48 @@ flattened_crude_hosp_rate <- fromJSON(
 )
 
 head(flattened_crude_hosp_rate, 5)
+
+# extracting the data from from the flattened one
+flattened_crude_tbl <- flattened_crude_hosp_rate$tableResult
+```
+
+## Data Cleaning
+
+### Prevalence Data
+
+```{r}
+# removing columns where all values are missing
+prevalence_tbl_clean <- prevalence_tbl %>%
+  select(where(~ !all(is.na(.))))
+```
+
+### Age adjusted rate for Emergency Department Visists
+
+```{r}
+# removing the columns where all of the values are missing
+age_adjust_emt_clean <- age_adjust_emt_tbl %>%
+  select(where(~ !all(is.na(.))))
+```
+
+### Crude rate for Emergency Department Visits
+```{r}
+# removing the columns where all of the values are missing
+crude_emt_clean <- crude_emt_tbl %>%
+  select(where(~ !all(is.na(.))))
+```
+
+### Age Adjusted Rate for Hospitalizations
+
+```{r}
+# removing the columns where all of the values are missing
+age_adj_hosp_clean <- age_adj_hosp_tabl %>%
+  select(where(~ !all(is.na(.))))
+```
+
+### Crude rate for Hospitalizations
+
+```{r}
+# removing the columns where all of the values are missing
+crude_hosp_clean <- flattened_crude_tbl %>%
+  select(where(~ !all(is.na(.))))
 ```
