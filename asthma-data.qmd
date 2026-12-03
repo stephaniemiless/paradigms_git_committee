@@ -33,6 +33,7 @@ library(ggplot2)
 library(dplyr)
 library(httr)
 library(EPHTrackR)
+library(purrr)
 ```
 
 
@@ -196,8 +197,6 @@ flattened_crude_hosp_rate <- fromJSON(
   flatten = TRUE
 )
 
-head(flattened_crude_hosp_rate, 5)
-
 # extracting the data from from the flattened one
 flattened_crude_tbl <- flattened_crude_hosp_rate$tableResult
 ```
@@ -211,15 +210,18 @@ flattened_crude_tbl <- flattened_crude_hosp_rate$tableResult
 ### Prevalence Data
 
 ```{r}
+print(class(prevalence_tbl))
+print(is.null(prevalence_tbl))
+
 # removing columns where all values are missing
 prevalence_tbl_clean <- prevalence_tbl %>%
   select(where(~ !all(is.na(.) | trimws(as.character(.)) == ""))) %>%
   filter(temporalId >= 2016) %>%
-  select(geo, temporalId, calculationType, dataValue)
+  select(geo, temporalId, calculationType, dataValue) %>%
   rename(
     state= geo,
     year = temporalId,
-    metric_name = calculationType,
+    preavlence_label = calculationType,
     asth_prev_rate = dataValue)
 ```
 
@@ -234,7 +236,7 @@ age_adjust_emt_clean <- age_adjust_emt_tbl %>%
   rename(
     state= geo,
     year = temporalId,
-    metric_name = calculationType,
+    age_adjust_label = calculationType,
     age_adj_emt_rate = dataValue)
 
 # printing unique combinations of state and year we have data for
@@ -251,7 +253,7 @@ crude_emt_clean <- crude_emt_tbl %>%
   rename(
     state = geo,
     year = temporalId,
-    metric = calculationType,
+    crude_emt_label = calculationType,
     crude_emt_rate = dataValue
   )
 
@@ -268,7 +270,7 @@ annual_emtvisit_clean <- annual_emtvisit_num_tbl %>%
   rename(
     state = geo,
     year = temporalId,
-    metric = calculationType,
+    annual_emtvisit_label = calculationType,
     annual_emtvisit_num = dataValue
   )
 ```
@@ -285,7 +287,7 @@ age_adj_hosp_clean <- age_adj_hosp_tabl %>%
   rename(
     state= geo,
     year = temporalId,
-    metric_name = calculationType,
+    age_adj_label = calculationType,
     age_adj_hosp_rate = dataValue)
 
 # code for printing distinct combinations of state and date for measure
@@ -303,7 +305,24 @@ crude_hosp_clean <- flattened_crude_tbl %>%
   rename(
     state = geo, 
     year = temporalId,
-    metric_name = calculationType,
+    crude_hosp_label = calculationType,
     crude_hosp_rate = dataValue 
   )
+```
+
+## Metric Merging into separate Hosp and EMT data sets
+
+```{r}
+hospitalization_metrics <- full_join(crude_hosp_clean, age_adj_hosp_clean, by = c("state", "year"))
+
+head(hospitalization_metrics, 5)
+
+emt_df_list <- list(annual_emtvisit_clean, crude_emt_clean, age_adjust_emt_clean)
+
+emergency_metrics <- purrr::reduce(emt_df_list, full_join, by = c("state", "year"))
+
+head(emergency_metrics, 5)
+
+# line in case we add further metrics for prevalence
+# prevalence_metrics <- prevalence_tbl_clean
 ```
