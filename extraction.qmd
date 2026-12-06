@@ -1,0 +1,267 @@
+---
+title: "Extraction of Air Quality Data"
+format: pdf
+author: "Ania Martynuk"
+engine: knitr
+---
+
+# Load and Install Packages
+```{r}
+library(httr)
+library(httr2)
+library(jsonlite)
+library(dplyr)
+library(tidyr)
+library(purrr)
+library(stringr)
+library(lubridate)
+library(readr)
+library(tibble)
+```
+
+
+# Retrieve Daily County-Level PM2.5
+## Retrieves daily county-level PM2.5 or ozone data from the CDC for each year from 2016 to 2022
+## Calculates annual averages for each pollutant measure while preserving the state and county FIPS codes, then combines all seven years into one dataset
+## Gives us annual county-level air-quality data that we can later merge with county-level asthma outcomes
+```{r}
+get_county_annual <- function(dataset_id, pollutant) {
+
+  url <- paste0(
+    "https://data.cdc.gov/resource/",
+    dataset_id,
+    ".json"
+  )
+
+  measures <- c("max", "med", "mean", "pop")
+
+  variables <- paste0(pollutant, "_", measures, "_pred")
+  aliases <- paste0(pollutant, "_", measures, "_annual")
+
+  select_clause <- paste(
+    c(
+      "year",
+      "statefips",
+      "countyfips",
+      paste0("avg(", variables, ") as ", aliases)
+    ),
+    collapse = ", "
+  )
+
+  results <- list()
+
+  for (yr in 2016:2022) {
+
+    message("Retrieving ", pollutant, " for ", yr)
+
+    response <- httr::GET(
+      url,
+      query = list(
+        "$select" = select_clause,
+        "$where" = paste0("year = '", yr, "'"),
+        "$group" = "year, statefips, countyfips",
+        "$limit" = 50000
+      )
+    )
+
+    httr::stop_for_status(response)
+
+    page <- jsonlite::fromJSON(
+      httr::content(response, "text", encoding = "UTF-8")
+    )
+
+    results[[as.character(yr)]] <- page
+  }
+
+  dplyr::bind_rows(results)
+}
+```
+
+```{r}
+pm25_annual <- get_county_annual(
+  "53mz-4zqd",
+  "pm25"
+)
+```
+
+```{r}
+ozone_annual <- get_county_annual(
+  "3vxk-q2jk",
+  "o3"
+)
+```
+
+# Aggregate Daily Data to State Level
+# View County Annual PM2.5 and Ozone Data
+```{r}
+dim(pm25_annual)
+head(pm25_annual)
+
+dim(ozone_annual)
+head(ozone_annual)
+```
+
+# Join PM2.5 and Ozone Information into one dataset
+```{r}
+air_quality_county <- full_join(
+  pm25_annual,
+  ozone_annual,
+  by = c("year", "statefips", "countyfips")
+)
+```
+
+# View New Dataset 
+```{r}
+dim(air_quality_county)
+
+head(air_quality_county)
+
+names(air_quality_county)
+```
+
+```{r}
+air_quality_county %>%
+  count(statefips, countyfips, year) %>%
+  filter(n > 1)
+
+air_quality_county <- air_quality_county %>%
+  mutate(
+    statefips = sprintf("%02d", as.integer(statefips)),
+    countyfips = sprintf("%03d", as.integer(countyfips))
+  )
+```
+
+
+```{r}
+air_quality_county <- air_quality_county %>%
+  mutate(
+    across(
+      c(
+        pm25_max_annual,
+        pm25_med_annual,
+        pm25_mean_annual,
+        pm25_pop_annual,
+        o3_max_annual,
+        o3_med_annual,
+        o3_mean_annual,
+        o3_pop_annual
+      ),
+      as.numeric
+    ),
+    year = as.integer(year)
+  )
+```
+
+# Agregate County to States
+
+```{r}
+air_quality_state <- air_quality_county %>%
+  group_by(statefips, year) %>%
+  summarise(
+    pm25_max_annual = mean(pm25_max_annual, na.rm = TRUE),
+    pm25_med_annual = mean(pm25_med_annual, na.rm = TRUE),
+    pm25_mean_annual = mean(pm25_mean_annual, na.rm = TRUE),
+    pm25_pop_annual = mean(pm25_pop_annual, na.rm = TRUE),
+
+    o3_max_annual = mean(o3_max_annual, na.rm = TRUE),
+    o3_med_annual = mean(o3_med_annual, na.rm = TRUE),
+    o3_mean_annual = mean(o3_mean_annual, na.rm = TRUE),
+    o3_pop_annual = mean(o3_pop_annual, na.rm = TRUE),
+
+    counties = n_distinct(countyfips),
+
+    .groups = "drop"
+  )
+```
+
+# See which states/territories are missing
+
+```{r}
+state_lookup <- tigris::fips_codes %>%
+  distinct(state_code, state_name) %>%
+  mutate(
+    statefips = sprintf("%02d", as.integer(state_code))
+  ) %>%
+  select(statefips, state = state_name)
+```
+
+```{r}
+all_states <- state_lookup %>%
+  filter(state != "District of Columbia")
+
+missing_states <- anti_join(
+  all_states,
+  air_quality_state %>% distinct(statefips),
+  by = "statefips"
+)
+
+missing_states
+```
+
+```{r}
+air_quality_state <- air_quality_county %>%
+  group_by(statefips, year) %>%
+  summarise(
+    across(
+      c(
+        pm25_max_annual, pm25_med_annual,
+        pm25_mean_annual, pm25_pop_annual,
+        o3_max_annual, o3_med_annual,
+        o3_mean_annual, o3_pop_annual
+      ),
+      ~ mean(.x, na.rm = TRUE)
+    ),
+    counties = n_distinct(countyfips),
+    .groups = "drop"
+  )
+```
+
+
+```{r}
+
+air_quality_state <- air_quality_state %>%
+  select(-any_of("state")) %>%
+  mutate(
+    statefips = sprintf("%02d", as.integer(statefips))
+  ) %>%
+  left_join(state_lookup, by = "statefips") %>%
+  select(state, everything())
+```
+
+```{r}
+dim(air_quality_state)
+
+head(air_quality_state)
+
+air_quality_state %>%
+  group_by(year) %>%
+  summarise(
+    states = n_distinct(state),
+    .groups = "drop"
+  )
+```
+
+
+```{r}
+head(air_quality_state)
+
+names(air_quality_state)
+
+sum(is.na(air_quality_state$state))
+```
+
+
+# Convert Datasets to .csv
+```{r}
+write.csv(
+  air_quality_county,
+  "county_air_quality_2016_2022.csv",
+  row.names = FALSE
+)
+
+write.csv(
+  air_quality_state,
+  "state_air_quality_2016_2022.csv",
+  row.names = FALSE
+)
+```
