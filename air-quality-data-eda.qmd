@@ -1,0 +1,41 @@
+---
+title: "Air Quality Data EDA"
+author: "Allison Chen"
+format:
+  pdf:
+    documentclass: article
+    papersize: letter
+    geometry:
+      - margin=0.8in
+    fontsize: 11pt
+    linestretch: 1.05
+    colorlinks: false
+    toc: false
+header-includes:
+  - |
+    \usepackage{etoolbox}
+    \usepackage{needspace}
+    \BeforeBeginEnvironment{Shaded}{\par\noindent\begin{minipage}{\linewidth}}
+    \AfterEndEnvironment{Shaded}{\end{minipage}}
+engine: knitr
+execute:
+  echo: true
+  warning: false
+---
+
+## Set Up
+```{r}
+library(dplyr)
+library(tidyverse)
+library(ggplot2)
+```
+
+# EDA
+```{r}
+state <- read.csv("state_air_quality_2016_2022.csv")
+county <- read.csv("county_air_quality_2016_2022.csv")
+```
+
+```{r}
+head(state)
+```
