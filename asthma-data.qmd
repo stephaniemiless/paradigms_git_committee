@@ -54,7 +54,7 @@ status_code(response)
 
 ```{r}
 # retrieving data for crude prevalence rates 
-prevalence_url <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/586/1/all/all/1/2021,2020,2019,2018,2017,2016,2015,2014,2013,2012,2011/0/0"
+prevalence_url <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/586/1/all/all/1/2021,2020,2019,2018,2017,2016/0/0"
 
 prev_response <- GET(prevalence_url)
 
@@ -81,7 +81,7 @@ prevalence_tbl <- flattened_prevalence$tableResult
 ```{r}
 # retrieving data for age-adjusted emergency department visit (by state, all years)
 
-age_adjust_emt_rate <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/437/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016,2015,2014,2013,2012,2011,2010,2009,2008,2007,2006,2005,2004,2003,2002,2001,2000/0/0"
+age_adjust_emt_rate <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/437/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016/0/0"
 
 age_adjust_emt_resp <- GET(age_adjust_emt_rate)
 
@@ -106,7 +106,7 @@ age_adjust_emt_tbl <- flattened_age_adjust_emt_rate$tableResult
 ### Crude Rate for Emergency Department Visits by State
 
 ```{r}
-crude_emt_rate_data <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/436/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016,2015,2014,2013,2012,2011,2010,2009,2008,2007,2006,2005,2004,2003,2002,2001,2000/0/0"
+crude_emt_rate_data <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/436/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016/0/0"
 
 crude_emt_rate <- GET(crude_emt_rate_data)
 
@@ -129,7 +129,7 @@ crude_emt_tbl <- flattened_crude_emt_rate$tableResult
 
 ### Annual Emergency Department Visits for Asthma (by state)
 ```{r}
-annual_emtvisit_num_data <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/434/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016,2015,2014,2013,2012,2011,2010,2009,2008,2007,2006,2005,2004,2003,2002,2001,2000/0/0"
+annual_emtvisit_num_data <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/434/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016/0/0"
 
 annual_emtvisit_num <- GET(annual_emtvisit_num_data)
 
@@ -179,7 +179,7 @@ annual_emtvisit_state_tbl <- flattened_annual_emtvisit_state$tableResult
 
 ### Age Adjusted Rate for per 10,000 population (National By State)
 ```{r}
-age_hosp_rate_data <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/103/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016,2015,2014,2013,2012,2011,2010,2009,2008,2007,2006,2005,2004,2003,2002,2001,2000/0/0"
+age_hosp_rate_data <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/103/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016/0/0"
 
 age_hosp_rate <- GET(age_hosp_rate_data)
 
@@ -204,7 +204,7 @@ age_adj_hosp_tabl <- flattened_age_hosp_rate$tableResult
 ### Crude Rate per 10,000 population (National By State)
 
 ```{r}
-crude_hosp_rate_data <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/101/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016,2015,2014,2013,2012,2011,2010,2009,2008,2007,2006,2005,2004,2003,2002,2001,2000/0/0"
+crude_hosp_rate_data <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/101/1/all/all/1/2023,2022,2021,2020,2019,2018,2017,2016/0/0"
 
 crude_hosp_rate <- GET(crude_hosp_rate_data)
 
