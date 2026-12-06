@@ -53,7 +53,7 @@ state %>%
   labs(
     title = "Annual Median PM2.5 Levels in Alabama (2016–2022)",
     x = "Year",
-    y = "Median PM2.5"
+    y = "Max PM2.5"
   ) +
   scale_x_continuous(breaks = 2016:2022) +
   theme_minimal()
@@ -83,7 +83,7 @@ state %>%
   labs(
     title = "Annual Median PM2.5 Levels in Alabama (2016–2022)",
     x = "Year",
-    y = "Median PM2.5"
+    y = "Mean PM2.5"
   ) +
   scale_x_continuous(breaks = 2016:2022) +
   theme_minimal()
@@ -98,7 +98,7 @@ state %>%
   labs(
     title = "Annual Median PM2.5 Levels in Alabama (2016–2022)",
     x = "Year",
-    y = "Median PM2.5"
+    y = "Population-weighted PM2.5"
   ) +
   scale_x_continuous(breaks = 2016:2022) +
   theme_minimal()
