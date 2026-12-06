@@ -362,7 +362,8 @@ emt_df_list <- list(annual_emtvisit_clean, crude_emt_clean, age_adjust_emt_clean
 
 emergency_metrics <- purrr::reduce(emt_df_list, full_join, by = c("state", "year"))
 
-write.csv(emergency_metrics, filename = emergency_metrics.csv)
+write.csv(emergency_metrics, file= "emergency_metrics.csv", row.names = FALSE)
+
 write.csv(hospitalization_metrics, filename = hospitalization_metrics.csv)
 head(emergency_metrics, 5)
 
