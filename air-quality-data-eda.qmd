@@ -37,5 +37,159 @@ county <- read.csv("county_air_quality_2016_2022.csv")
 ```
 
 ```{r}
+summary(state)
+```
+
+```{r}
 head(state)
+
+# Max PM2.5 Levels
+
+state %>%
+  filter(state == "Alabama") %>%
+  ggplot(aes(x = year, y = pm25_max_annual)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_point(color = "steelblue", size = 3) +
+  labs(
+    title = "Annual Median PM2.5 Levels in Alabama (2016–2022)",
+    x = "Year",
+    y = "Median PM2.5"
+  ) +
+  scale_x_continuous(breaks = 2016:2022) +
+  theme_minimal()
+
+# Median PM2.5 Levels
+
+state %>%
+  filter(state == "Alabama") %>%
+  ggplot(aes(x = year, y = pm25_med_annual)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_point(color = "steelblue", size = 3) +
+  labs(
+    title = "Annual Median PM2.5 Levels in Alabama (2016–2022)",
+    x = "Year",
+    y = "Median PM2.5"
+  ) +
+  scale_x_continuous(breaks = 2016:2022) +
+  theme_minimal()
+
+# Mean PM2.5 Levels
+
+state %>%
+  filter(state == "Alabama") %>%
+  ggplot(aes(x = year, y = pm25_mean_annual)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_point(color = "steelblue", size = 3) +
+  labs(
+    title = "Annual Median PM2.5 Levels in Alabama (2016–2022)",
+    x = "Year",
+    y = "Median PM2.5"
+  ) +
+  scale_x_continuous(breaks = 2016:2022) +
+  theme_minimal()
+
+# Pop PM2.5 Levels
+
+state %>%
+  filter(state == "Alabama") %>%
+  ggplot(aes(x = year, y = pm25_pop_annual)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_point(color = "steelblue", size = 3) +
+  labs(
+    title = "Annual Median PM2.5 Levels in Alabama (2016–2022)",
+    x = "Year",
+    y = "Median PM2.5"
+  ) +
+  scale_x_continuous(breaks = 2016:2022) +
+  theme_minimal()
+
+# All PM2.5 Graphs
+
+state %>%
+  filter(state == "Alabama") %>%
+  pivot_longer(
+    cols = c(
+      pm25_max_annual,
+      pm25_med_annual,
+      pm25_mean_annual,
+      pm25_pop_annual
+    ),
+    names_to = "measurement",
+    values_to = "value"
+  ) %>%
+  ggplot(aes(
+    x = year,
+    y = value,
+    color = measurement,
+    group = measurement
+  )) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  labs(
+    title = "Annual PM2.5 Levels in Alabama (2016–2022)",
+    x = "Year",
+    y = "PM2.5 Concentration",
+    color = "Measurement"
+  ) +
+  scale_x_continuous(breaks = 2016:2022) +
+  scale_color_manual(
+    values = c(
+      "pm25_max_annual" = "red",
+      "pm25_med_annual" = "steelblue",
+      "pm25_mean_annual" = "darkgreen",
+      "pm25_pop_annual" = "purple"
+    ),
+    labels = c(
+      "pm25_max_annual" = "Maximum",
+      "pm25_med_annual" = "Median",
+      "pm25_mean_annual" = "Mean",
+      "pm25_pop_annual" = "Population-weighted"
+    )
+  ) +
+  theme_minimal()
+
+# All O3 Graphs
+
+state %>%
+  filter(state == "Alabama") %>%
+  pivot_longer(
+    cols = c(
+      o3_max_annual,
+      o3_med_annual,
+      o3_mean_annual,
+      o3_pop_annual
+    ),
+    names_to = "measurement",
+    values_to = "value"
+  ) %>%
+  ggplot(aes(
+    x = year,
+    y = value,
+    color = measurement,
+    group = measurement
+  )) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  labs(
+    title = "Annual O3 Levels in Alabama (2016–2022)",
+    x = "Year",
+    y = "03 Concentration",
+    color = "Measurement"
+  ) +
+  scale_x_continuous(breaks = 2016:2022) +
+  scale_color_manual(
+    values = c(
+      "o3_max_annual" = "red",
+      "o3_med_annual" = "steelblue",
+      "o3_mean_annual" = "darkgreen",
+      "o3_pop_annual" = "purple"
+    ),
+    labels = c(
+      "o3_max_annual" = "Maximum",
+      "o3_med_annual" = "Median",
+      "o3_mean_annual" = "Mean",
+      "o3_pop_annual" = "Population-weighted"
+    )
+  ) +
+  theme_minimal()
 ```
