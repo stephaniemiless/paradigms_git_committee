@@ -351,6 +351,44 @@ crude_hosp_clean <- flattened_crude_tbl %>%
   )
 ```
 
+
+
+## County Level prevalence metrics
+
+```{r}
+
+county_prev_age_adjust <- "https://ephtracking.cdc.gov/apigateway/api/v1/getCoreHolder/1120/2/all/all/1/2023,2022,2021,2020,2019,2018/0/0"
+
+county_prev_age_adjust_dat <- GET(county_prev_age_adjust)
+
+# checking to see if data retrieval was successful
+status_code(county_prev_age_adjust_dat)
+
+county_prev_age_adjust_text <- content(
+  county_prev_age_adjust_dat,
+  "text",
+  encoding = "UTF-8"
+)
+
+flattened_county_prev_age_adjust <- fromJSON(
+  county_prev_age_adjust_text,
+  flatten = TRUE
+)
+
+county_prev_age_tbl <- flattened_county_prev_age_adjust$tableResult
+
+
+county_prev_age_clean <- county_prev_age_tbl %>%
+  select(where(~ !all(is.na(.) | trimws(as.character(.)) == ""))) %>%
+  select(geo, temporalId, calculationType,dataValue, parentGeo) %>%
+  rename(
+    state= parentGeo,
+    county = geo,
+    year = temporalId,
+    annual_emt_statelabel = calculationType,
+    annual_emt_statecounty = dataValue)
+```
+
 ## Metric Merging into separate Hosp and EMT data sets
 
 ```{r}
@@ -367,6 +405,7 @@ write.csv(emergency_metrics, file= "emergency_metrics.csv", row.names = FALSE)
 write.csv(hospitalization_metrics, filename = hospitalization_metrics.csv)
 head(emergency_metrics, 5)
 
+write.csv(county_prev_age_clean, file = "county_prevalence_statistics.csv")
 
 # line in case we add further metrics for prevalence
 # prevalence_metrics <- prevalence_tbl_clean
