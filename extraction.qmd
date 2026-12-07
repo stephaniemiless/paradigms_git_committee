@@ -174,8 +174,7 @@ air_quality_state <- air_quality_county %>%
   )
 ```
 
-# See which states/territories are missing
-
+# Add county names from fips
 ```{r}
 state_lookup <- tigris::fips_codes %>%
   distinct(state_code, state_name) %>%
@@ -184,6 +183,23 @@ state_lookup <- tigris::fips_codes %>%
   ) %>%
   select(statefips, state = state_name)
 ```
+
+```{r}
+county_lookup <- tigris::counties(cb = TRUE, year = 2022) %>%
+  sf::st_drop_geometry() %>%
+  transmute(
+    statefips = STATEFP,
+    countyfips = COUNTYFP,
+    county = NAME
+  )
+
+air_quality_county <- air_quality_county %>%
+  left_join(county_lookup, by = c("statefips", "countyfips")) %>%
+  left_join(state_lookup, by = "statefips") %>%
+  select(state, county, everything())
+```
+
+# See which states/territories are missing
 
 ```{r}
 all_states <- state_lookup %>%
