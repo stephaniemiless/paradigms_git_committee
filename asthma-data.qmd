@@ -405,7 +405,9 @@ write.csv(emergency_metrics, file= "emergency_metrics.csv", row.names = FALSE)
 write.csv(hospitalization_metrics, filename = hospitalization_metrics.csv)
 head(emergency_metrics, 5)
 
-write.csv(county_prev_age_clean, file = "county_prevalence_statistics.csv")
+prev_metric_data <- full_join(
+  prevalence_tbl_clean, county_prev_age_clean, by = c("state", "year"))
+write.csv(prev_metric_data, file = "county_and_state_prevalence_statistics.csv")
 
 # line in case we add further metrics for prevalence
 # prevalence_metrics <- prevalence_tbl_clean
