@@ -402,7 +402,7 @@ emergency_metrics <- purrr::reduce(emt_df_list, full_join, by = c("state", "year
 
 write.csv(emergency_metrics, file= "emergency_metrics.csv", row.names = FALSE)
 
-write.csv(hospitalization_metrics, filename = hospitalization_metrics.csv)
+write.csv(hospitalization_metrics, file = "hospitalization_metrics.csv", row.names = FALSE)
 head(emergency_metrics, 5)
 
 prev_metric_data <- full_join(
