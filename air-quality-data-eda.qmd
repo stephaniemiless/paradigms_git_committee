@@ -34,6 +34,9 @@ library(ggplot2)
 ```{r}
 state <- read.csv("state_air_quality_2016_2022.csv")
 county <- read.csv("county_air_quality_2016_2022.csv")
+
+county_state_prev <- read.csv("county_and_state_prevalence_statistics.csv")
+emergency_metrics <- read.csv("emergency_metrics.csv")
 ```
 
 ```{r}
@@ -193,3 +196,22 @@ state %>%
   ) +
   theme_minimal()
 ```
+
+## Emergency Metrics Scatterplot plot
+
+```{r}
+emt_county <- full_join(emergency_metrics, county, by = c("state", "county", "year"))
+
+emt_county %>%
+  filter(
+    state == "California",
+    annual_emt_statecounty <= 15000) %>%
+  ggplot(aes(x = annual_emt_statecounty, y = pm25_mean_annual, color = year))  +
+  geom_point() +
+  labs(
+    title = "Emergency Department Visits for Asthma by PM 2.5 for California",
+    y = "Mean PM 2.5 levels",
+    x = "Annual Emergency Department Visits related to Asthma") +
+  theme_minimal()
+```
+
