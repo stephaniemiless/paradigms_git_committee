@@ -19,12 +19,12 @@ Each tab has its own file in `R/`. Shiny loads that folder automatically. **Only
 | Tab | File | Owner |
 |---|---|---|
 | Sidebar (title, authors, about, how-to) | `R/sidebar.R` | |
-| Overview | `R/mod_overview.R` | |
-| Air Quality | `R/mod_air_quality.R` | |
-| Asthma Outcomes | `R/mod_asthma.R` | |
-| Air Quality & Asthma | `R/mod_relationship.R` | |
-| Predictions | `R/mod_predictions.R` | |
-| Data | `R/mod_data.R` | |
+| Placeholder 1 | `R/mod_overview.R` | |
+| Placeholder 2 | `R/mod_air_quality.R` | |
+| Placeholder 3 | `R/mod_asthma.R` | |
+| Placeholder 4 | `R/mod_relationship.R` | |
+| Placeholder 5 | `R/mod_predictions.R` | |
+| Placeholder 6 | `R/mod_data.R` | |
 
 Each file has a commented, working example: a state dropdown and a PM2.5 plot. Uncomment it to see how inputs and outputs connect. The main rule: wrap IDs in `ns()` in the UI (`ns("my_plot")`), but not in the server (`output$my_plot`).
 
