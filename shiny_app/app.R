@@ -85,6 +85,15 @@ ui <- page_sidebar(
       justify-content: center;
       color: var(--bs-secondary-color);
     }
+    /* Tighter vertical spacing in the sidebar */
+    .bslib-sidebar-layout > .sidebar .sidebar-content { gap: 0.4rem; }
+    .bslib-sidebar-layout > .sidebar hr { margin: 0.5rem 0; }
+    .bslib-sidebar-layout > .sidebar h3,
+    .bslib-sidebar-layout > .sidebar h5 { margin-bottom: 0.2rem; }
+    .bslib-sidebar-layout > .sidebar p,
+    .bslib-sidebar-layout > .sidebar ul,
+    .bslib-sidebar-layout > .sidebar ol { margin-bottom: 0.3rem; }
+    .bslib-sidebar-layout > .sidebar h5 { font-weight: 700; }
   "))),
 
   sidebar = app_sidebar(),        # static left panel (R/sidebar.R)
