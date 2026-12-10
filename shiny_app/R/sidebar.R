@@ -8,9 +8,10 @@ app_sidebar <- function() {
   sidebar(
     width = 320,
     open = "always",              # cannot be collapsed; always visible
+    bg = "#DFE6D3",
 
     # ---- Title -------------------------------------------------------------
-    h3("Air Quality & Asthma Explorer"),   # TODO: final app title
+    h3("Insert Title Here"),   # TODO: final app title
 
     # ---- Authors -----------------------------------------------------------
     h5("Authors"),
@@ -28,9 +29,7 @@ app_sidebar <- function() {
 
     # ---- General information -----------------------------------------------
     h5("About"),
-    p("[General information about the project goes here: research question,",
-      "data sources (CDC Environmental Public Health Tracking, CDC daily",
-      "county-level PM2.5 and ozone), years covered, etc.]"),
+    p("insert description text"),
 
     hr(),
 
