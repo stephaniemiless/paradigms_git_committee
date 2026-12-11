@@ -1,0 +1,185 @@
+
+# Load packages
+library(tidyverse)
+library(httr2)
+library(jsonlite)
+library(janitor)
+library(stringr)
+library(sf)
+
+Sys.setenv(
+  CENSUS_API_KEY = "e704674f8f7c53b716e0332f5138df9c9f1bd109"
+)
+
+nzchar(Sys.getenv("CENSUS_API_KEY"))
+
+# Define variables
+census_vars <- c(
+  total_population = "DP05_0001E",
+  median_age = "DP05_0018E",
+  pct_under18 = "DP05_0019PE",
+  pct_65plus = "DP05_0024PE",
+  median_income = "DP03_0062E",
+  poverty_rate = "DP03_0128PE",
+  uninsured_rate = "DP03_0099PE",
+  pct_bachelors_plus = "DP02_0068PE"
+)
+
+# Margins of Error
+census_moe <- c(
+  total_population_moe = "DP05_0001M",
+  median_age_moe = "DP05_0018M",
+  pct_under18_moe = "DP05_0019PM",
+  pct_65plus_moe = "DP05_0024PM",
+  median_income_moe = "DP03_0062M",
+  poverty_rate_moe = "DP03_0128PM",
+  uninsured_rate_moe = "DP03_0099PM",
+  pct_bachelors_plus_moe = "DP02_0068PM"
+)
+
+# Combine the two vectors
+all_census_vars <- c(census_vars, census_moe)
+
+
+# Census API endpoint
+base_url <- paste0(
+  "https://api.census.gov/data/2024/acs/acs5/profile"
+)
+
+# Construct request
+census_request <- request(base_url) |>
+  req_url_query(
+    get = paste(
+      c("NAME", unname(all_census_vars)),
+      collapse = ","
+    ),
+    `for` = "county:*",
+    `in` = "state:*",
+    key = Sys.getenv("CENSUS_API_KEY")
+  )
+
+# Send request
+census_response <- req_perform(census_request)
+
+# Check response
+resp_status(census_response)
+
+# Convert JSON response into an R matrix
+census_json <- fromJSON(
+  resp_body_string(census_response),
+  simplifyVector = TRUE
+)
+
+# Convert into data frame
+census_raw <- as.data.frame(
+  census_json[-1, , drop = FALSE],
+  stringsAsFactors = FALSE
+)
+
+# Assign first row as column names
+names(census_raw) <- census_json[1, ]
+
+# Inspect
+head(census_raw)
+glimpse(census_raw)
+
+# Rename Census variable IDs
+names(census_raw)[
+  match(
+    unname(all_census_vars),
+    names(census_raw)
+  )
+] <- names(all_census_vars)
+
+# Inspect new column names
+names(census_raw)
+
+# Convert all Census estimates and margins of error to numeric
+census_raw <- census_raw %>%
+  mutate(
+    across(
+      all_of(names(all_census_vars)),
+      ~ suppressWarnings(as.numeric(.x))
+    )
+  )
+
+## CLEANING: 
+
+# Identify special Census values
+missing_codes <- c(
+  -666666666,
+  -888888888,
+  -999999999,
+  -555555555,
+  -333333333,
+  -222222222
+)
+
+# Replace special codes with NA
+census_raw <- census_raw %>%
+  mutate(
+    across(
+      all_of(names(all_census_vars)),
+      ~ replace(
+        .x,
+        .x %in% missing_codes,
+        NA_real_
+      )
+    )
+  )
+
+census_clean <- census_raw %>%
+  mutate(
+    state_fips = str_pad(
+      state, width = 2, pad = "0"
+    ),
+    
+    county_fips = str_pad(
+      county, width = 3, pad = "0"
+    ),
+    
+    GEOID = paste0(
+      state_fips,
+      county_fips
+    )
+  )
+
+census_clean <- census_clean %>%
+  mutate(
+    county_name = str_remove(
+      NAME, ",.*$"
+    ),
+    
+    state_name = str_extract(
+      NAME, "(?<=, ).*$"
+    ),
+    
+    acs_period = "2020-2024"
+  ) %>%
+  select(
+    GEOID,
+    county_name,
+    state_name,
+    acs_period,
+    all_of(names(all_census_vars))
+  )
+
+# How much missingingness?
+
+census_clean %>%
+  summarise(
+    across(
+      all_of(names(census_vars)),
+      ~ sum(is.na(.x))
+    )
+  )
+
+# Number of observations by state
+census_clean %>%
+  count(state_name) %>%
+  arrange(desc(n))
+
+str(census_clean)
+
+summary(census_clean)
+
