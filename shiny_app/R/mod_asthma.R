@@ -117,7 +117,7 @@ asthma_server <- function(id, data) {
                       paste(measurement_label, pollutant, "Level: "), round(level, 4)))) +
       geom_point() +
       labs(
-        title = paste("Emergency Department Visits for Asthma by", pollutant, "for California"),
+        title = paste("Emergency Department Visits for Asthma by", pollutant, "for", input$state),
         y = paste(measurement_label, pollutant, "Level"),
         x = "Annual Asthma-Related Emergency Department Visits",
         color = "Year") +
