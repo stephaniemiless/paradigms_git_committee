@@ -17,7 +17,7 @@ air_quality_ui <- function(id) {
 
   tagList(
     h2("Annual PM 2.5 and O3 Levels By State"),
-    p(class = "text-muted", "Select your desired state and air quality metric."),
+    p(class = "text-muted", "Select your desired state, pollutant, and air quality metric."),
 
     fluidRow(
       column(
@@ -63,7 +63,7 @@ air_quality_ui <- function(id) {
       )
     ),
 
-    plotOutput(ns("plot"), height = "400px", width = "1000px")
+    plotly::plotlyOutput(ns("plot"), height = "450px", width = "1000px")
   )
 }
 
@@ -81,7 +81,7 @@ air_quality_server <- function(id, data) {
       )
     })
 
-   output$plot <- renderPlot({
+   output$plot <- plotly::renderPlotly({
 
       req(input$state, input$pollutant, input$measurement)
 
@@ -121,45 +121,45 @@ air_quality_server <- function(id, data) {
         mutate(measurement = selected_column)
   }
 
+  measurement_labels <- c(
+  "Maximum",
+  "Median",
+  "Mean",
+  "Population-Weighted"
+  )
+
+  filter_data <- filter_data %>%
+    mutate(
+      measurement = factor(
+        measurement,
+        levels = measurement_columns,
+        labels = measurement_labels
+      )
+    )
+
   if(input$pollutant == "pm25") {
     pollutant <- "PM2.5"
   } else {
     pollutant <- "O3"
   }
 
-  ggplot(filter_data, aes(x = year, y = level, color = measurement, group = measurement)) +
+  p <- ggplot(filter_data, aes(x = year, y = level, color = measurement, group = measurement,
+    text = paste0("<br>Year: ", year, "</br>",
+                  paste(pollutant, "Level: "), round(level, 4)))) +
       geom_line(linewidth = 1) +
       geom_point(size = 3) +
       labs(
       title = paste("Annual", pollutant, "Levels in", input$state, "(2016–2022)"),
         x = "Year",
-        y = paste(input$pollutant, "Level"),
+        y = paste(pollutant, "Level"),
       ) +
       scale_x_continuous(breaks = 2016:2022) +
       scale_color_discrete(
-        name = paste(pollutant, "Measurement"),
-        labels = c(
-          "pm25_max_annual" = "Maximum",
-          "pm25_med_annual" = "Median",
-          "pm25_mean_annual" = "Mean",
-          "pm25_pop_annual" = "Population-Weighted",
-          "o3_max_annual" = "Maximum",
-          "o3_med_annual" = "Median",
-          "o3_mean_annual" = "Mean",
-          "o3_pop_annual" = "Population-Weighted"
-      )) +
-      theme_minimal() +
-      theme(
-        plot.margin = margin(t = 20, r = 30, b = 20, l = 30, unit = "pt"),
-        plot.title = element_text(size = 20, face = "bold"),
-        axis.title.x = element_text(size = 16, face = "bold"),
-        axis.title.y = element_text(size = 16, face = "bold"),
-        axis.text.x = element_text(size = 13),
-        axis.text.y = element_text(size = 13),
-        legend.title = element_text(size = 16, face = "bold"),
-        legend.text = element_text(size = 14)
-      )
+        name = paste(pollutant, "Measurement")
+      ) +
+      theme_minimal()
 
+      plotly::ggplotly(p, tooltip = "text")
     })
   })
 }

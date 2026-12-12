@@ -105,7 +105,7 @@ ui <- page_sidebar(
   id = "main_tabs",
   nav_panel("Placeholder 1", overview_ui("overview")),
   nav_panel("Air Quality Explorer", air_quality_ui("air_quality")),
-  nav_panel("Placeholder 3", asthma_ui("asthma")),
+  nav_panel("Emergency Department Metrics", asthma_ui("asthma")),
   nav_panel("Placeholder 4", relationship_ui("relationship")),
   nav_panel("Placeholder 5", predictions_ui("predictions")),
   nav_panel("Placeholder 6", data_ui("data"))
