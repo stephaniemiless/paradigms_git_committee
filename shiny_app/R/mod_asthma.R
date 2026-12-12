@@ -120,12 +120,12 @@ asthma_server <- function(id, data) {
         title = paste("Emergency Department Visits for Asthma by", pollutant, "for California"),
         y = paste(measurement_label, pollutant, "Level"),
         x = "Annual Asthma-Related Emergency Department Visits",
+        subtitle = "Observations with EMT visits greater than 15000 were excluded for readability",
         color = "Year") +
       theme_minimal()
 
       plotly::ggplotly(p, tooltip = "text")
 
     })
-
   })
 }
