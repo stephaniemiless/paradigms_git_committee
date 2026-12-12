@@ -121,17 +121,23 @@ air_quality_server <- function(id, data) {
         mutate(measurement = selected_column)
   }
 
+  if(input$pollutant == "pm25") {
+    pollutant <- "PM2.5"
+  } else {
+    pollutant <- "O3"
+  }
+
   ggplot(filter_data, aes(x = year, y = level, color = measurement, group = measurement)) +
       geom_line(linewidth = 1) +
       geom_point(size = 3) +
       labs(
-      title = paste("Annual", input$pollutant, "Levels in", input$state, "(2016–2022)"),
+      title = paste("Annual", pollutant, "Levels in", input$state, "(2016–2022)"),
         x = "Year",
         y = paste(input$pollutant, "Level"),
       ) +
       scale_x_continuous(breaks = 2016:2022) +
       scale_color_discrete(
-        name = "PM2.5 Measurement",
+        name = paste(pollutant, "Measurement"),
         labels = c(
           "pm25_max_annual" = "Maximum",
           "pm25_med_annual" = "Median",
