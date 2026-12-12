@@ -124,7 +124,11 @@ asthma_server <- function(id, data) {
         color = "Year") +
       theme_minimal()
 
-      plotly::ggplotly(p, tooltip = "text")
+      plotly::ggplotly(p, tooltip = "text") %>% plotly::layout(
+        title = list(
+          text = paste0("Emergency Department Visits for Asthma by ", pollutant, " for ", input$state,
+          "<br><sup>Observations with EMT visits greater than 15000 were excluded for readability.</sup>"
+      ), y = 0.95))
 
     })
   })
