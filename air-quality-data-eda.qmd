@@ -245,7 +245,6 @@ county_state_prev %>%
 # Plot for states with higest O3 Levels
 state %>%
   filter(year == "2021") %>%
-  distinct(state, .keep_all = TRUE) %>%
   slice_max(order_by = o3_mean_annual, n = 5) %>%
   ggplot(aes(x = reorder(state, o3_mean_annual), y = o3_mean_annual)) +
   geom_col(fill = "#8A9A5B") +
@@ -260,7 +259,6 @@ state %>%
 
 state %>%
  filter(year == "2021") %>%
-  distinct(state, .keep_all = TRUE) %>%
   slice_max(order_by = pm25_mean_annual, n = 5) %>%
   ggplot(aes(x = reorder(state, pm25_mean_annual), y = pm25_mean_annual)) +
   geom_col(fill = "#8A9A5B") +
