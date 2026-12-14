@@ -105,9 +105,9 @@ ui <- page_sidebar(
     navset_underline(
   id = "main_tabs",
   nav_panel("Overview", overview_ui("overview")),
+  nav_panel("Asthma Prevalence", relationship_ui("relationship")),
   nav_panel("Air Quality Explorer", air_quality_ui("air_quality")),
   nav_panel("Emergency Department Metrics", asthma_ui("asthma")),
-  nav_panel("Asthma Prevalence", relationship_ui("relationship")),
   nav_panel("Air Quality Predictions", predictions_ui("predictions")),
   nav_panel("About", data_ui("data"))
 )

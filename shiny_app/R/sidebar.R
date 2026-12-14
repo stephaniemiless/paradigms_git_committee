@@ -11,7 +11,7 @@ app_sidebar <- function() {
     bg = "#DFE6D3",
 
     # ---- Title -------------------------------------------------------------
-    h3("Insert Title Here"),   # TODO: final app title
+    h3("Exploring US Air Quality and Asthma Prevalence"),   # TODO: final app title
 
     # ---- Authors -----------------------------------------------------------
     h5("Authors"),

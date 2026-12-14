@@ -43,15 +43,28 @@ relationship_ui <- function(id) {
       )
     ),
 
-    plotly::plotlyOutput(ns("prevalence_map"), height = "650px")
-
+    plotly::plotlyOutput(ns("prevalence_map"), height = "650px"),
+    p(tags$sup("*"), "Some counties are greyed out as there is no asthma data for them!")
   )
-
-  
 }
 
 relationship_server <- function(id, data) {
   moduleServer(id, function(input, output, session) {
+
+    # County outlines, keyed by 5-digit FIPS code. Plotly draws all counties
+    # as ONE layer in the browser, which is much faster than ggplotly().
+    county_geojson <- "https://raw.githubusercontent.com/plotly/datasets/master/geojson-counties-fips.json"
+
+    # Lookup table: lowercase "state" + "county" name -> FIPS code
+    # (comes with the maps package, so no download needed)
+    fips_lookup <- maps::county.fips %>%
+      dplyr::mutate(
+        polyname = sub(":.*", "", polyname),       # "washington,san juan:lopez island" -> "washington,san juan"
+        state    = sub(",.*", "", polyname),
+        county   = sub(".*,", "", polyname),
+        fips     = sprintf("%05d", fips)
+      ) %>%
+      dplyr::distinct(state, county, fips)
 
     prevalence_data <- data$county_prevalence %>%
       dplyr::filter(
@@ -61,15 +74,14 @@ relationship_server <- function(id, data) {
       ) %>%
       dplyr::mutate(
         prevalence_rate = as.numeric(annual_emt_statecounty),
-        county = tolower(trimws(county)),
-        state = tolower(trimws(state)),
-        year = as.numeric(year)
-      )
-
-    county_map <- ggplot2::map_data("county")
+        county = gsub(".", "", tolower(trimws(county)), fixed = TRUE),  # "st. clair" -> "st clair"
+        state  = tolower(trimws(state)),
+        year   = as.numeric(year)
+      ) %>%
+      dplyr::inner_join(fips_lookup, by = c("state", "county"))
 
     available_states <- sort(unique(prevalence_data$state))
-    available_years <- sort(unique(prevalence_data$year))
+    available_years  <- sort(unique(prevalence_data$year))
 
     updateSelectInput(
       session,
@@ -110,100 +122,54 @@ relationship_server <- function(id, data) {
 
       req(input$state, input$year)
 
-      if (input$state == "all") {
-        selected_map <- county_map
-      } else {
-        selected_map <- county_map %>%
-          dplyr::filter(region == input$state)
-      }
-
-      plot_data <- selected_map %>%
-        dplyr::left_join(
-          selected_data(),
-          by = c(
-            "region" = "state",
-            "subregion" = "county"
+      plot_data <- selected_data() %>%
+        dplyr::mutate(
+          hover = paste0(
+            "<b>State:</b> ", tools::toTitleCase(state),
+            "<br><b>County:</b> ", tools::toTitleCase(county),
+            "<br><b>Year:</b> ", year,
+            "<br><b>Asthma Prevalence:</b> ", prevalence_rate, "%"
           )
         )
 
       map_title <- if (input$state == "all") {
         "County-Level Asthma Prevalence Across the USA"
       } else {
-        paste(
-          "County-Level Asthma Prevalence in",
-          tools::toTitleCase(input$state)
-        )
+        paste("County-Level Asthma Prevalence in", tools::toTitleCase(input$state))
       }
 
-      p <- ggplot(
-        plot_data,
-        aes(
-          x = long,
-          y = lat,
-          group = group,
-          fill = prevalence_rate,
-          text = paste0(
-            "<b>State:</b> ",
-            tools::toTitleCase(region),
-            "<br><b>County:</b> ",
-            tools::toTitleCase(subregion),
-            "<br><b>Year:</b> ",
-            input$year,
-            "<br><b>Asthma Prevalence:</b> ",
-            ifelse(
-              is.na(prevalence_rate),
-              "No data",
-              paste0(prevalence_rate, "%")
-            )
-          )
-        )
-      ) +
-
-        geom_polygon(
-          color = "white",
-          linewidth = 0.2
-        ) +
-
-        scale_fill_gradient(
-          low = "#E5F5E0",
-          high = "#006D2C",
-          na.value = "grey90",
-          name = "Asthma Prevalence (%)"
-        ) +
-
-        labs(
-          title = map_title,
-          subtitle = paste("Year:", input$year),
-          x = NULL,
-          y = NULL
-        ) +
-
-        theme_void() +
-
-        theme(
-          plot.title = element_text(
-            size = 18,
-            face = "bold"
+      plotly::plot_ly() %>%
+        plotly::add_trace(
+          type        = "choropleth",
+          geojson     = county_geojson,
+          locations   = plot_data$fips,
+          z           = plot_data$prevalence_rate,
+          text        = plot_data$hover,
+          hoverinfo   = "text",
+          colorscale  = list(c(0, "#E5F5E0"), c(1, "#006D2C")),
+          marker      = list(line = list(color = "white", width = 0.3)),
+          colorbar    = list(title = "Asthma<br>Prevalence (%)")
+        ) %>%
+        plotly::layout(
+          title = list(
+            text = paste0("<b>", map_title, "</b><br><sup>Year: ", input$year, "</sup>"),
+            x = 0.02
           ),
-          plot.subtitle = element_text(size = 13),
-          legend.title = element_text(size = 11),
-          legend.text = element_text(size = 10),
-          plot.margin = margin(10, 10, 10, 10)
+          geo = list(
+            scope      = "usa",
+            projection = list(type = "albers usa"),
+            # zoom in on the chosen state's counties; whole country otherwise
+            fitbounds  = if (input$state == "all") FALSE else "locations",
+            showlakes  = FALSE,
+            bgcolor    = "rgba(0,0,0,0)",
+            landcolor  = "#E5E5E5",   # counties with no data show as grey
+            showland   = TRUE,
+            subunitcolor = "white"
+          ),
+          paper_bgcolor = "rgba(0,0,0,0)",
+          hoverlabel = list(font = list(size = 13)),
+          margin = list(t = 70, l = 10, r = 10, b = 10)
         )
-
-      if (input$state == "all") {
-        p <- p +
-          coord_map(
-            "albers",
-            lat0 = 39,
-            lat1 = 45
-          )
-      } else {
-        p <- p +
-          coord_fixed(1.3)
-      }
-
-      plotly::ggplotly(p, tooltip = "text") %>% plotly::layout(hoverlabel = list(font = list(size = 13)))
     })
 
   })
