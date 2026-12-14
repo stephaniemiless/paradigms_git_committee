@@ -23,6 +23,38 @@ overview_ui <- function(id) {
       "This page contains information for dashboard motivations and states with the highest asthma prevalence and pollutant levels for various years"
     ),
 
+    wellPanel(
+
+  style = "margin-bottom: 30px; text-align: justify;",
+
+  h3("Motivation & Background"),
+
+  h4("Why This Matters"),
+  p("Climate change exacerbates the health impacts of poor air quality. The
+WHO estimates that air pollution is responsible for 7 million premature deaths annually, making it one
+of the largest global risk factors for death, trailing only high blood pressure, smoking, and diabetes.
+Climate change drives frequency and intensity of wildfires, increased tropospheric ozone, and stagnant air
+particularly in urban areas. Particulate matter and smog cause acute respiratory damage and increase
+asthma prevalence. Through this dashboard, we hope to evaluate how air quality and asthma rates vary
+geographically, which could inform at-risk populations, national economic impact, and potential policy
+interventions."),
+
+  h4("Asthma and Air Quality"),
+  p("There are many different works involved with working with the air quality index and asthma or respiratory
+flare ups. Throughout them, a consistent finding emerges—poor air quality has a significant association with increased emergency department visits and hospitalizations for asthma and other respiratory
+conditions. Short-term exposure to air pollutants especially contribute to these adverse health outcomes,
+resulting in substantial healthcare utilization and socioeconomic burden. "),
+
+  h4("Data Sources"),
+  tags$ul(
+    tags$li(tags$a(href = " https://docs.airnowapi.org/", "USA EPA API", target = "_blank")),
+    tags$li(tags$a(href = " https://ephtracking.cdc.gov/DataExplorer/", "CDC ER Data", target = "_blank")),
+    tags$li(tags$a(href = " https://www.census.gov/data/developers/data-sets.html", "Demographic/Economic API", target = "_blank"))
+  ),
+
+  style = "margin-bottom: 30px;"
+),
+
     fluidRow(
       column(
         width = 4,
@@ -39,24 +71,26 @@ overview_ui <- function(id) {
   fluidRow(
   column(
     width = 12,
-    plotOutput(ns("prevalence_plot"), height = "400px")
-  )
+    plotOutput(ns("prevalence_plot"), height = "600px")
+  ),
+  style = "margin-bottom: 40px;"
 ),
 
 fluidRow(
   column(
     width = 12,
-    plotOutput(ns("ozone_plot"), height = "400px")
-  )
+    plotOutput(ns("ozone_plot"), height = "600px")
+  ),
+  style = "margin-bottom: 40px;"
 ),
 
 fluidRow(
   column(
     width = 12,
-    plotOutput(ns("pm25_plot"), height = "400px")
+    plotOutput(ns("pm25_plot"), height = "600px")
+  )
   )
 )
-  )
 }
 
 overview_server <- function(id, data) {
@@ -81,12 +115,15 @@ overview_server <- function(id, data) {
         slice_max(order_by = asth_prev_rate, n = 5) %>%
         ggplot(aes(x = reorder(state, asth_prev_rate), y = asth_prev_rate)) +
         geom_col(fill = "#8A9A5B") +
-        geom_text(aes(label = asth_prev_rate, vjust = -0.5)) +
+        geom_text(aes(label = paste0(asth_prev_rate, "%"), vjust = -0.5)) +
         scale_y_continuous(limits = c(0, 15)) + 
-        theme_minimal() +
+        theme_classic() +
         labs(title = paste("States with the 5 Highest Asthma Prevalence Rates in", input$year),
           x = "State",
-          y = "Asthma Prevalence Rate")
+          y = "Asthma Prevalence Rate") +
+            theme(
+  plot.title = element_text(size = 18, face = "bold"), axis.text.x = element_text(size = 14)
+)
     })
 
     output$ozone_plot <- renderPlot({
@@ -97,11 +134,14 @@ overview_server <- function(id, data) {
         geom_col(fill = "#8A9A5B") +
         geom_text(aes(label = round(o3_mean_annual, 2), vjust = -0.5)) +
         scale_y_continuous(limits = c(0, 55)) + 
-        theme_minimal() +
+        theme_classic() +
         labs(
           title = paste("States with the 5 Highest Mean Ozone Levels in", input$year),
           x = "State",
-          y = "Mean Ozone Level")
+          y = "Mean Ozone Level") +
+            theme(
+  plot.title = element_text(size = 18, face = "bold"), axis.text.x = element_text(size = 14)
+)
         })
       
       output$pm25_plot <- renderPlot({
@@ -111,13 +151,16 @@ overview_server <- function(id, data) {
           ggplot(aes(x = reorder(state, pm25_mean_annual), y = pm25_mean_annual)) +
           geom_col(fill = "#8A9A5B") +
           geom_text(aes(label = round(pm25_mean_annual, 2), vjust = -0.5)) +
-          scale_y_continuous(limits = c(0, 15)) + 
-          theme_minimal() +
+          scale_y_continuous(limits = c(0, 13)) + 
+          theme_classic() +
           labs(
             title = paste("States with the 5 Highest Mean Particulate Matter 2.5 Levels in", input$year),
             subtitle = "PM 2.5 refers to particulate matter with a diameter of 2.5 microns or lower",
             x = "State",
-            y = "Mean PM 2.5 Level")
+            y = "Mean PM 2.5 Level") +
+              theme(
+  plot.title = element_text(size = 18, face = "bold"), axis.text.x = element_text(size = 14), plot.subtitle = element_text(size = 12)
+)
     })
 
     })

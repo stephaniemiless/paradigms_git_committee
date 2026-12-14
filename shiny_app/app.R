@@ -103,7 +103,7 @@ ui <- page_sidebar(
     class = "main-tabs",
     navset_underline(
   id = "main_tabs",
-  nav_panel("Placeholder 1", overview_ui("overview")),
+  nav_panel("Overview", overview_ui("overview")),
   nav_panel("Air Quality Explorer", air_quality_ui("air_quality")),
   nav_panel("Emergency Department Metrics", asthma_ui("asthma")),
   nav_panel("Placeholder 4", relationship_ui("relationship")),
