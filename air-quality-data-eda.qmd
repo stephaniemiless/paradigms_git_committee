@@ -36,6 +36,10 @@ state <- read.csv("state_air_quality_2016_2022.csv")
 county <- read.csv("county_air_quality_2016_2022.csv")
 
 county_state_prev <- read.csv("county_and_state_prevalence_statistics.csv")
+county_state_prev <- county_state_prev %>%
+  rename(
+    county_level_label = annual_emt_statelabel,
+    county_level_prev = annual_emt_statecounty)
 emergency_metrics <- read.csv("emergency_metrics.csv")
 ```
 
@@ -218,5 +222,55 @@ emt_county %>%
   theme_minimal()
 
 emt_county %>% distinct(state)
+```
+
+## Creating static bar graphs for Overview portion of the Shiny dashboard
+
+```{r}
+
+# Plot for 5 hightes prevalence rates
+county_state_prev %>%
+  filter(year == "2021") %>%
+  distinct(state, .keep_all = TRUE) %>%
+  slice_max(order_by = asth_prev_rate, n = 5) %>%
+  ggplot(aes(x = reorder(state, asth_prev_rate), y = asth_prev_rate)) +
+  geom_col(fill = "#8A9A5B") +
+  geom_text(aes(label = asth_prev_rate, vjust = -0.5)) +
+  scale_y_continuous(limits = c(0, 15)) + 
+  theme_minimal() +
+  labs(title = "States with the 5 Highest Asthma Prevalence Rates in 2021",
+  x = "State",
+  y = "Asthma Prevalence Rate")
+
+# Plot for states with higest O3 Levels
+state %>%
+  filter(year == "2021") %>%
+  distinct(state, .keep_all = TRUE) %>%
+  slice_max(order_by = o3_mean_annual, n = 5) %>%
+  ggplot(aes(x = reorder(state, o3_mean_annual), y = o3_mean_annual)) +
+  geom_col(fill = "#8A9A5B") +
+  geom_text(aes(label = round(o3_mean_annual, 2), vjust = -0.5)) +
+  scale_y_continuous(limits = c(0, 55)) + 
+  theme_minimal() +
+  labs(title = "States with the 5 Highest Mean Ozone Levels in 2021",
+  x = "State",
+  y = "Mean Ozone Level")
+
+# Plot for states with highest PM 2.5 levels
+
+state %>%
+ filter(year == "2021") %>%
+  distinct(state, .keep_all = TRUE) %>%
+  slice_max(order_by = pm25_mean_annual, n = 5) %>%
+  ggplot(aes(x = reorder(state, pm25_mean_annual), y = pm25_mean_annual)) +
+  geom_col(fill = "#8A9A5B") +
+  geom_text(aes(label = round(pm25_mean_annual, 2), vjust = -0.5)) +
+  scale_y_continuous(limits = c(0, 15)) + 
+  theme_minimal() +
+  labs(
+    title = "States with the 5 Highest Mean Particulate Matter 2.5 Levels in 2021",
+    subtitle = "PM 2.5 refers to particulate matter with a diameter of 2.5 microns or lower",
+      x = "State",
+      y = "Mean PM 2.5 Level")
 ```
 
