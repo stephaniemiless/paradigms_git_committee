@@ -62,7 +62,7 @@ asthma_ui <- function(id) {
       )
     ),
 
-    plotly::plotlyOutput(ns("plot"), height = "450px", width = "1000px")
+    plotly::plotlyOutput(ns("plot"), width = "100%", height = "60vh")
 
   )
 }
