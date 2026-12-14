@@ -17,7 +17,7 @@ data_ui <- function(id) {
 
   tagList(
     h2("About"),
-    p(class = "text-muted", "[This page contains relevant information about the metrics reported to aid in interpretation and understanding the results of the dashboard]"),
+    p(class = "text-muted", "This page contains relevant information about the metrics reported to aid in interpretation and understanding the results of the dashboard"),
 
     wellPanel(
         style = "margin-bottom: 30px; text-align: justify;",

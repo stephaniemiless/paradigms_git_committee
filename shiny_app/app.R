@@ -108,7 +108,7 @@ ui <- page_sidebar(
   nav_panel("Emergency Department Metrics", asthma_ui("asthma")),
   nav_panel("Placeholder 4", relationship_ui("relationship")),
   nav_panel("Placeholder 5", predictions_ui("predictions")),
-  nav_panel("Placeholder 6", data_ui("data"))
+  nav_panel("About", data_ui("data"))
 )
   )
 )
