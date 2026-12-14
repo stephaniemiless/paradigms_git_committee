@@ -19,9 +19,9 @@ data_ui <- function(id) {
     h2("About"),
     p(class = "text-muted", "[This page contains relevant information about the metrics reported to aid in interpretation and understanding the results of the dashboard]"),
 
-    well_panel(
+    wellPanel(
         style = "margin-bottom: 30px; text-align: justify;",
-      h3("Metric Unites & Interpretation"),
+      h3("Metric Units & Interpretation"),
 
       h5("Emergency Metrics"),
       p(
@@ -50,8 +50,6 @@ data_ui <- function(id) {
 
       
     ),
-
-    div(class = "placeholder-box", "Placeholder 6 content goes here")
   )
 }
 
