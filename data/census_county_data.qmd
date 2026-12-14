@@ -1,0 +1,361 @@
+---
+title: "Census County Data Extraction"
+subtitle: "American Community Survey 2020–2024"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+execute:
+  warning: false
+---
+
+## Overview
+
+This document retrieves, processes, and evaluates county-level
+socioeconomic and demographic data from the U.S. Census Bureau's
+American Community Survey (ACS).
+
+## Data source
+
+- **Source:** U.S. Census Bureau
+- **Dataset:** 2024 American Community Survey 5-Year Data Profiles
+- **Reference period:** 2020–2024
+- **Geographic unit:** County
+- **Access method:** Census Data API
+
+The ACS 5-year estimates combine data collected over a five-year
+period and provide coverage for counties throughout the United States.
+
+
+## Package setup
+
+```{r}
+library(here)
+library(tidyverse)
+library(httr2)
+library(jsonlite)
+library(janitor)
+library(stringr)
+
+# Confirm that the API key is available
+api_key <- Sys.getenv("CENSUS_API_KEY")
+
+if (!nzchar(api_key)) {
+  stop("Census API key not found. Check your .Renviron file.")
+}
+
+message("Census API key successfully loaded.")
+```
+
+
+## Variable selection
+
+We select eight socioeconomic and demographic measures
+from the 2024 ACS 5-Year Data Profiles.
+
+These measures represent population characteristics,
+age distribution, economic conditions, health insurance
+coverage, and educational attainment.
+
+```{r}
+# ACS estimate variables
+census_vars <- c(
+  total_population = "DP05_0001E",
+  median_age = "DP05_0018E",
+  pct_under18 = "DP05_0019PE",
+  pct_65plus = "DP05_0024PE",
+  median_income = "DP03_0062E",
+  poverty_rate = "DP03_0128PE",
+  uninsured_rate = "DP03_0099PE",
+  pct_bachelors_plus = "DP02_0068PE"
+)
+
+# Corresponding margins of error
+census_moe <- c(
+  total_population_moe = "DP05_0001M",
+  median_age_moe = "DP05_0018M",
+  pct_under18_moe = "DP05_0019PM",
+  pct_65plus_moe = "DP05_0024PM",
+  median_income_moe = "DP03_0062M",
+  poverty_rate_moe = "DP03_0128PM",
+  uninsured_rate_moe = "DP03_0099PM",
+  pct_bachelors_plus_moe = "DP02_0068PM"
+)
+
+# Combine estimates and margins of error
+all_census_vars <- c(census_vars, census_moe)
+
+# Inspect selected variables
+tibble(
+  variable = names(all_census_vars),
+  census_code = unname(all_census_vars)
+)
+```
+
+
+## Geographic selection
+
+We restrict the extraction to the 50 U.S. states and
+Washington, DC
+
+```{r}
+# State FIPS codes for the 50 states and Washington, DC
+state_fips <- c(
+  "01", "02", "04", "05", "06", "08", "09", "10",
+  "11", "12", "13", "15", "16", "17", "18", "19",
+  "20", "21", "22", "23", "24", "25", "26", "27",
+  "28", "29", "30", "31", "32", "33", "34", "35",
+  "36", "37", "38", "39", "40", "41", "42", "44",
+  "45", "46", "47", "48", "49", "50", "51", "53",
+  "54", "55", "56"
+)
+
+length(state_fips)
+```
+
+
+## Census API request
+
+We retrieve the selected ACS variables for every county
+within the 50 states and Washington, DC.
+
+```{r}
+# Census API endpoint
+base_url <- "https://api.census.gov/data/2024/acs/acs5/profile"
+
+# Construct API request
+census_request <- request(base_url) |>
+  req_url_query(
+    get = paste(
+      c("NAME", unname(all_census_vars)),
+      collapse = ","
+    ),
+    `for` = "county:*",
+    `in` = paste0(
+      "state:",
+      paste(state_fips, collapse = ",")
+    ),
+    key = Sys.getenv("CENSUS_API_KEY")
+  )
+
+# Inspect request URL without displaying API key
+message("Census API request constructed.")
+```
+
+
+## Retrieve Census data
+
+```{r}
+# Send request to Census API
+census_response <- req_perform(census_request)
+
+# Check HTTP response status
+resp_status(census_response)
+```
+
+
+## Convert API response
+
+```{r}
+# Parse JSON response
+census_json <- fromJSON(
+  resp_body_string(census_response),
+  simplifyVector = TRUE
+)
+
+# Convert response to data frame
+census_raw <- as.data.frame(
+  census_json[-1, , drop = FALSE],
+  stringsAsFactors = FALSE
+)
+
+# Assign column names
+names(census_raw) <- census_json[1, ]
+
+# Inspect extracted data
+dim(census_raw)
+head(census_raw)
+glimpse(census_raw)
+```
+
+
+## Geographic coverage checks
+
+```{r}
+# Number of unique state-level geographic areas
+n_distinct(census_raw$state)
+
+# List state FIPS codes returned
+sort(unique(census_raw$state))
+
+# Number of county records by state
+census_raw %>%
+  count(state, sort = TRUE)
+```
+
+
+## Rename and convert variables
+
+```{r}
+# Rename Census variable codes
+names(census_raw)[
+  match(
+    unname(all_census_vars),
+    names(census_raw)
+  )
+] <- names(all_census_vars)
+
+# Convert estimates and margins of error to numeric
+census_raw <- census_raw %>%
+  mutate(
+    across(
+      all_of(names(all_census_vars)),
+      as.numeric
+    )
+  )
+
+# Verify column names and data types
+glimpse(census_raw)
+```
+
+
+## Identify special Census values
+
+```{r}
+# Census special values to investigate
+missing_codes <- c(
+  -666666666,
+  -888888888,
+  -999999999,
+  -555555555,
+  -333333333,
+  -222222222
+)
+
+# Count special values in each estimate and MOE column
+special_value_counts <- census_raw %>%
+  summarise(
+    across(
+      all_of(names(all_census_vars)),
+      ~ sum(.x %in% missing_codes, na.rm = TRUE)
+    )
+  ) %>%
+  pivot_longer(
+    cols = everything(),
+    names_to = "variable",
+    values_to = "special_value_count"
+  )
+
+special_value_counts
+```
+
+
+## Clean special Census values
+
+```{r}
+# Replace Census special values with NA
+census_clean <- census_raw %>%
+  mutate(
+    across(
+      all_of(names(all_census_vars)),
+      ~ replace(
+        .x,
+        .x %in% missing_codes,
+        NA_real_
+      )
+    )
+  )
+
+# Verify special values were removed
+census_clean %>%
+  summarise(
+    across(
+      all_of(names(all_census_vars)),
+      ~ sum(.x %in% missing_codes, na.rm = TRUE)
+    )
+  )
+```
+
+```{r}
+census_clean <- census_clean %>%
+  mutate(
+    # Standardize geographic identifiers
+    state_fips = str_pad(state, width = 2, pad = "0"),
+    county_fips = str_pad(county, width = 3, pad = "0"),
+
+    # Create five-digit county GEOID
+    GEOID = paste0(state_fips, county_fips),
+
+    # Extract county and state names
+    county_name = str_remove(NAME, ", .*"),
+    state_name = str_extract(NAME, "(?<=, ).*$"),
+
+    # Record ACS reference period
+    acs_period = "2020-2024"
+  ) %>%
+  select(
+    GEOID,
+    state_fips,
+    county_fips,
+    county_name,
+    state_name,
+    acs_period,
+    all_of(names(all_census_vars))
+  )
+```
+
+```{r}
+# Inspect results
+census_clean %>%
+  select(
+    GEOID,
+    state_name,
+    county_name,
+    state_fips,
+    county_fips
+  ) %>%
+  head(10)
+
+# check that county identifiers are unique
+sum(duplicated(census_clean$GEOID))
+```
+
+# Final dataset validation
+
+```{r}
+# Dataset dimensions
+dim(census_clean)
+
+# Number of unique states
+n_distinct(census_clean$state_fips)
+
+# Missing values in each variable
+census_clean %>%
+  summarise(
+    across(
+      all_of(names(all_census_vars)),
+      ~ sum(is.na(.x))
+    )
+  )
+
+# Inspect final dataset structure
+glimpse(census_clean)
+```
+
+# Save Datasets
+
+```{r}
+write_csv(
+  census_clean,
+  here::here("data", "census_county_data.csv")
+)
+
+saveRDS(
+  census_clean,
+  here::here("data", "census_county_data.rds")
+)
+
+message("Census county datasets successfully saved.")
+```
+
