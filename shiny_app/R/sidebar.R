@@ -38,7 +38,7 @@ app_sidebar <- function() {
     tags$ol(
       tags$li("Pick a page from the provided tabs at the top."),
       tags$li("Scroll within a selected page to access all information"),
-      tags$li("[Step 3]")
+      tags$li("Consult the 'About' tab to access relevant definitions")
     )
   )
 }
