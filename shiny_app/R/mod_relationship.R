@@ -56,7 +56,8 @@ relationship_server <- function(id, data) {
     prevalence_data <- data$county_prevalence %>%
       dplyr::filter(
         !is.na(county),
-        !is.na(annual_emt_statecounty)
+        !is.na(annual_emt_statecounty),
+        !tolower(trimws(state)) %in% c("alaska", "hawaii")
       ) %>%
       dplyr::mutate(
         prevalence_rate = as.numeric(annual_emt_statecounty),
