@@ -17,9 +17,7 @@ asthma_ui <- function(id) {
 
   tagList(
     h2("Asthma-Related Emergency Metrics By State"),
-    p(class = "text-muted", "Select your desired state and pollutant to observe asthma-related emergency department visits by your selected air quality metric."),
-
-    p(strong("NOTE", ": INSERT EXPLANATION FOR WHY CERTAIN STATES HAVE BEEN OMITTED FROM THE TAB OPTION")), 
+    p(class = "text-muted", "Select your desired state and pollutant to observe asthma-related emergency department visits by your selected air quality metric."), 
 
     fluidRow(
       column(
@@ -64,7 +62,11 @@ asthma_ui <- function(id) {
       )
     ),
 
-    plotly::plotlyOutput(ns("plot"), width = "100%", height = "60vh")
+    plotly::plotlyOutput(ns("plot"), width = "100%", height = "60vh"),
+
+    p(""),
+
+    p(strong(tags$sup("*"), "The following states are not available for viewing due to a lack of county-level data or overlapping years"), ": Alabama, Arkansas, Connecticut, Delaware, District of Columbia, Georgia, Idaho, Illinois, Mississippi, Montana, Nevada, North Carolina, North Dakota, Ohio, Oklahoma, South Dakota, Texas, Virginia, Washington, West Virginia and Wyoming")
 
   )
 }
