@@ -29,7 +29,7 @@ overview_ui <- function(id) {
 
   h3("Motivation & Background"),
 
-  h4("Why This Matters"),
+  h5("Why This Matters"),
   p("Climate change exacerbates the health impacts of poor air quality. The
 WHO estimates that air pollution is responsible for 7 million premature deaths annually, making it one
 of the largest global risk factors for death, trailing only high blood pressure, smoking, and diabetes.
@@ -39,13 +39,13 @@ asthma prevalence. Through this dashboard, we hope to evaluate how air quality a
 geographically, which could inform at-risk populations, national economic impact, and potential policy
 interventions."),
 
-  h4("Asthma and Air Quality"),
+  h5("Asthma and Air Quality"),
   p("There are many different works involved with working with the air quality index and asthma or respiratory
 flare ups. Throughout them, a consistent finding emerges—poor air quality has a significant association with increased emergency department visits and hospitalizations for asthma and other respiratory
 conditions. Short-term exposure to air pollutants especially contribute to these adverse health outcomes,
 resulting in substantial healthcare utilization and socioeconomic burden. "),
 
-  h4("Data Sources"),
+  h5("Data Sources"),
   tags$ul(
     tags$li(tags$a(href = " https://docs.airnowapi.org/", "USA EPA API", target = "_blank")),
     tags$li(tags$a(href = " https://ephtracking.cdc.gov/DataExplorer/", "CDC ER Data", target = "_blank")),

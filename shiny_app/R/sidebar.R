@@ -35,10 +35,9 @@ app_sidebar <- function() {
 
     # ---- How to use --------------------------------------------------------
     h5("How to use this app"),
-    p("[Instructions go here, e.g.:]"),
     tags$ol(
-      tags$li("Pick a page from the tabs at the top."),
-      tags$li("[Step 2]"),
+      tags$li("Pick a page from the provided tabs at the top."),
+      tags$li("Scroll within a selected page to access all information"),
       tags$li("[Step 3]")
     )
   )
