@@ -115,7 +115,7 @@ overview_server <- function(id, data) {
         slice_max(order_by = asth_prev_rate, n = 5) %>%
         ggplot(aes(x = reorder(state, asth_prev_rate), y = asth_prev_rate)) +
         geom_col(fill = "#8A9A5B") +
-        geom_text(aes(label = paste0(asth_prev_rate, "%"), vjust = -0.5)) +
+        geom_text(aes(label = paste0(asth_prev_rate, "%"), vjust = -0.5), size = 6) +
         scale_y_continuous(limits = c(0, 15)) + 
         theme_classic() +
         labs(title = paste("States with the 5 Highest Asthma Prevalence Rates in", input$year),
@@ -132,7 +132,7 @@ overview_server <- function(id, data) {
         slice_max(order_by = o3_mean_annual, n = 5) %>%
         ggplot(aes(x = reorder(state, o3_mean_annual), y = o3_mean_annual)) +
         geom_col(fill = "#8A9A5B") +
-        geom_text(aes(label = round(o3_mean_annual, 2), vjust = -0.5)) +
+        geom_text(aes(label = paste0(round(o3_mean_annual, 2), " ppb"), vjust = -0.5), size = 6) +
         scale_y_continuous(limits = c(0, 55)) + 
         theme_classic() +
         labs(
@@ -150,7 +150,7 @@ overview_server <- function(id, data) {
           slice_max(order_by = pm25_mean_annual, n = 5) %>%
           ggplot(aes(x = reorder(state, pm25_mean_annual), y = pm25_mean_annual)) +
           geom_col(fill = "#8A9A5B") +
-          geom_text(aes(label = round(pm25_mean_annual, 2), vjust = -0.5)) +
+          geom_text(aes(label = paste0(round(pm25_mean_annual, 2), " \u00b5g/m\u00b3"), vjust = -0.5), size = 6) +
           scale_y_continuous(limits = c(0, 13)) + 
           theme_classic() +
           labs(
