@@ -18,6 +18,7 @@ asthma_ui <- function(id) {
   tagList(
     h2("Asthma-Related Emergency Metrics By State"),
     p(class = "text-muted", "Select your desired state and pollutant to observe asthma-related emergency department visits by your selected air quality metric."), 
+    p("Note: For the pollutant options, O3 refers to Ozone and PM2.5 refers to particute matter 2.5"),
 
     fluidRow(
       column(

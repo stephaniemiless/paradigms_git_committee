@@ -19,6 +19,8 @@ air_quality_ui <- function(id) {
     h2("Annual PM 2.5 and O3 Levels By State"),
     p(class = "text-muted", "Select your desired state, pollutant, and air quality metric."),
 
+    p("Note: For the pollutant options, O3 refers to Ozone and PM2.5 refers to particute matter 2.5"),
+
     fluidRow(
       column(
         width = 4,
