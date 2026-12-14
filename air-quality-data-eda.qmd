@@ -28,6 +28,7 @@ execute:
 library(dplyr)
 library(tidyverse)
 library(ggplot2)
+library(plotly)
 ```
 
 # EDA
@@ -224,11 +225,12 @@ emt_county %>%
 emt_county %>% distinct(state)
 ```
 
+
 ## Creating static bar graphs for Overview portion of the Shiny dashboard
 
 ```{r}
 
-# Plot for 5 hightes prevalence rates
+# Plot for 5 highest prevalence rates
 county_state_prev %>%
   filter(year == "2021") %>%
   distinct(state, .keep_all = TRUE) %>%
@@ -272,3 +274,104 @@ state %>%
       y = "Mean PM 2.5 Level")
 ```
 
+# Heatmap
+```{r}
+prevalence <- read.csv("county_and_state_prevalence_statistics.csv")
+
+prevalence_data <- prevalence %>%
+  filter(
+    !is.na(county),
+    !is.na(annual_emt_statecounty)
+  ) %>%
+  mutate(
+    prevalence_rate = as.numeric(annual_emt_statecounty),
+    county = tolower(county),
+    state = tolower(state)
+  )
+
+county_map <- map_data("county")
+
+plot_data <- county_map %>%
+  filter(region == "alabama") %>%
+  left_join(
+    prevalence_data %>%
+      filter(state == "alabama", year == 2018),
+    by = c("subregion" = "county")
+  )
+
+p <- ggplot(plot_data, aes(
+  x = long,
+  y = lat,
+  group = group,
+  fill = prevalence_rate
+)) +
+  geom_polygon(color = "white", linewidth = 0.2) +
+  coord_fixed(1.3) +
+  scale_fill_gradient(
+    low = "#E5F5E0",
+    high = "#006D2C",
+    na.value = "grey90",
+    name = "Asthma Prevalence (%)"
+  ) +
+  labs(
+    title = "County-Level Asthma Prevalence",
+    subtitle = "Alabama, 2018",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_void()
+
+ggplotly(p, tooltip = "text")
+```
+
+```{r}
+plot_data <- county_map %>%
+  left_join(
+    prevalence_data %>%
+      filter(year == 2018),
+    by = c("region" = "state", "subregion" = "county")
+  )
+
+p <- ggplot(
+  plot_data,
+  aes(
+    x = long,
+    y = lat,
+    group = group,
+    fill = prevalence_rate,
+    text = paste0(
+      "<b>State:</b> ", tools::toTitleCase(region),
+      "<br><b>County:</b> ", tools::toTitleCase(subregion),
+      "<br><b>Year:</b> ", year,
+      "<br><b>Asthma Prevalence:</b> ",
+      prevalence_rate, "%"
+    )
+  )
+) +
+  geom_polygon(color = "white", linewidth = 0.1) +
+  coord_map("albers", lat0 = 39, lat1 = 45) +
+  scale_fill_gradient(
+    low = "#E5F5E0",
+    high = "#006D2C",
+    na.value = "grey90",
+    name = "Asthma Prevalence (%)"
+  ) +
+  labs(
+    title = "County-Level Asthma Prevalence Across the USA",
+    subtitle = "2018",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_void() +
+  theme(
+    plot.title = element_text(size = 18, face = "bold"),
+    plot.subtitle = element_text(size = 13),
+    legend.title = element_text(size = 11),
+    legend.text = element_text(size = 10)
+  )
+
+ggplotly(p, tooltip = "text") %>%
+  layout(
+    hoverlabel = list(font = list(size = 13))
+  )
+```
