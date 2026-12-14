@@ -16,7 +16,7 @@ asthma_ui <- function(id) {
   ns <- NS(id)
 
   tagList(
-    h2("Asmtha-Related Emergency Metrics By State"),
+    h2("Asthma-Related Emergency Metrics By State"),
     p(class = "text-muted", "Select your desired state and pollutant to observe asthma-related emergency department visits by your selected air quality metric."),
 
     p(strong("NOTE", ": INSERT EXPLANATION FOR WHY CERTAIN STATES HAVE BEEN OMITTED FROM THE TAB OPTION")), 

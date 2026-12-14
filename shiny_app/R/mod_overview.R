@@ -101,7 +101,7 @@ overview_server <- function(id, data) {
         county_level_label = annual_emt_statelabel,
         county_level_prev = annual_emt_statecounty)
     state_aq <- data$state_air
-    years <- sort(unique(as.character(state_aq$year)))
+    years <- sort(unique(as.character(county_state_prev$year)))
     updateSelectInput(
       session,
       inputId = "year",
