@@ -29,7 +29,7 @@ app_sidebar <- function() {
 
     # ---- General information -----------------------------------------------
     h5("About"),
-    p("insert description text"),
+    p("Our dashboard seeks to explore the following research question: ", strong("is there an association between air quality and asthma flare-ups in the United States at the State level?")),
 
     hr(),
 
