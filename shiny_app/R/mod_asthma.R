@@ -19,6 +19,8 @@ asthma_ui <- function(id) {
     h2("Asmtha-Related Emergency Metrics By State"),
     p(class = "text-muted", "Select your desired state and pollutant to observe asthma-related emergency department visits by your selected air quality metric."),
 
+    p(strong("NOTE", ": INSERT EXPLANATION FOR WHY CERTAIN STATES HAVE BEEN OMITTED FROM THE TAB OPTION")), 
+
     fluidRow(
       column(
         width = 4,
@@ -70,18 +72,30 @@ asthma_ui <- function(id) {
 asthma_server <- function(id, data) {
   moduleServer(id, function(input, output, session) {
 
+    # Keep only county-years that have BOTH asthma ED visits and air quality data
+    emt_county <- inner_join(data$emergency, data$county_air,
+                             by = c("state", "county", "year")) %>%
+      filter(!is.na(annual_emt_statecounty), annual_emt_statecounty <= 15000)
+
+    # Dropdown only lists states with data for the chosen pollutant + measurement
     observe({
-      states <- sort(unique(data$county_air$state))
+      req(input$pollutant, input$measurement)
 
-      updateSelectInput(
-        session,
-        inputId = "state", 
-        choices = states,
-        selected = "California"
-      )
+      selected_column <- paste0(input$pollutant, "_", input$measurement, "_annual")
+
+      states <- emt_county %>%
+        filter(!is.na(.data[[selected_column]])) %>%
+        distinct(state) %>%
+        arrange(state) %>%
+        pull(state)
+
+      current <- isolate(input$state)
+      selected <- if (isTRUE(current %in% states)) current
+                  else if ("California" %in% states) "California"
+                  else states[1]
+
+      updateSelectInput(session, "state", choices = states, selected = selected)
     })
-
-    emt_county <- full_join(data$emergency, data$county_air, by = c("state", "county", "year"))
 
     output$plot <- plotly::renderPlotly({
 
@@ -116,19 +130,20 @@ asthma_server <- function(id, data) {
                       "<br>Annual Asthma-Related ED Visits: ", annual_emt_statecounty, "</br>",
                       paste(measurement_label, pollutant, "Level: "), round(level, 4)))) +
       geom_point() +
+      scale_color_gradient(low = "#C9D8A8", high = "#2F4F3A", name = "Year") +
       labs(
         title = paste("Emergency Department Visits for Asthma by", pollutant, "for", input$state),
         y = paste(measurement_label, pollutant, "Level"),
         x = "Annual Asthma-Related Emergency Department Visits",
         subtitle = "Observations with EMT visits greater than 15000 were excluded for readability",
         color = "Year") +
-      theme_minimal()
-
+      theme_classic() 
+      
       plotly::ggplotly(p, tooltip = "text") %>% plotly::layout(
         title = list(
           text = paste0("Emergency Department Visits for Asthma by ", pollutant, " for ", input$state,
           "<br><sup>Observations with EMT visits greater than 15000 were excluded for readability.</sup>"
-      ), y = 0.95))
+      ), y = 0.95)) %>% plotly::style(marker.opacity = 0.75)
 
     })
   })

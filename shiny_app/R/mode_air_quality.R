@@ -154,10 +154,16 @@ air_quality_server <- function(id, data) {
         y = paste(pollutant, "Level"),
       ) +
       scale_x_continuous(breaks = 2016:2022) +
-      scale_color_discrete(
-        name = paste(pollutant, "Measurement")
-      ) +
-      theme_minimal()
+      scale_color_manual(
+  values = c(
+    "Maximum"             = "#A0522D",  # sienna
+    "Median"              = "#6B8E23",  # moss
+    "Mean"                = "#3E6B48",  # forest green
+    "Population-Weighted" = "#C49A45"   # ochre
+  ),
+  name = paste(pollutant, "Measurement")
+) +
+      theme_classic()
 
       plotly::ggplotly(p, tooltip = "text")
     })
