@@ -21,6 +21,7 @@ relationship_ui <- function(id) {
       class = "text-muted",
       "Select your desired state and year to view asthma prevalence in each county."
     ),
+    p("Remark: The county level prevalence statistics are a combination of state level and model based estimates from the CDC API"),
 
     fluidRow(
       column(
