@@ -16,18 +16,40 @@ data_ui <- function(id) {
   ns <- NS(id)
 
   tagList(
-    h2("Placeholder 6"),
-    p(class = "text-muted", "[Short description of this page]"),
+    h2("About"),
+    p(class = "text-muted", "[This page contains relevant information about the metrics reported to aid in interpretation and understanding the results of the dashboard]"),
 
-    # ---- Your content goes here --------------------------------------------
-    # Replace the placeholder below with cards, inputs and outputs. Example:
-    #
-    # layout_columns(
-    #   col_widths = c(4, 8),
-    #   card(card_header("Options"),
-    #        selectInput(ns("state"), "State", choices = NULL)),
-    #   card(card_header("Plot"), plotOutput(ns("my_plot")))
-    # )
+    well_panel(
+        style = "margin-bottom: 30px; text-align: justify;",
+      h3("Metric Unites & Interpretation"),
+
+      h5("Emergency Metrics"),
+      p(
+        "The emergency department metrics that are utilized in the tab are referring to the 
+        Annual Emergency Department Visits related to Asthma. Data was retrieved at the state and county level. 
+        The data for these emergency department visits were reported by the state's public health department to the CDC,
+        which is why we were only able to report data for some states.
+        This does not represent the number of individuals, since this is just reported as visits and an individual
+        can visit the emergency department multiple times."
+      ),
+      h5("Prevalence Metrics"),
+      p(
+        "The prevalence metrics reported are at the state and county level. The data for the state level were
+        reported by the state's respective public health department and the county level metrics were model based.
+        The prevalence is for adults who currently report having asthma and prevalence of asthma in children is 
+        not represented."
+      ),
+
+      h5("PM2.5 and Ozone"),
+      p(
+        "The data for the air quality metrics were retrieved at the state and county level. The metrics retrieved were
+        the maximum, mean, median, and population-weighted metrics for the requested air quality indicators. 
+        The data reported on the CDC National Environmental Public Health Tracker was retrieved from the EPA 
+        AirNow API and then reported on that dashboard. "
+      )
+
+      
+    ),
 
     div(class = "placeholder-box", "Placeholder 6 content goes here")
   )
