@@ -259,8 +259,8 @@ ml_profiles_ui <- function(id) {
                "and asthma are shown for comparison and were not used to form the groups."),
              tableOutput(ns("profile_table"))),
         layout_columns(
-          fill = FALSE, class = "mt-3",
-          col_widths = c(7, 5),
+          fill = FALSE, class = "mt-3", gap = "1.5rem",
+          col_widths = breakpoints(sm = 12, xxl = c(7, 5)),
           card(fill = FALSE, card_header("How each factor shifts predicted asthma, by profile"),
                p(class = "ml-muted",
                  "Average SHAP value in percentage points of asthma prevalence.",
@@ -833,7 +833,7 @@ ml_profiles_server <- function(id, data = NULL, results = NULL) {
                 tags$li(strong("Time mismatch."), " ACS 2020\u20132024 is paired with air and asthma",
                         " averages for 2020\u20132022."))
             ),
-                        accordion_panel(
+            accordion_panel(
               "Reproducing these results",
               p("All numbers come from ", code("sdoh_cluster_asthma_model.R"), " in the repo root,",
                 " which writes ", code("ml_output/ml_results.rds"), ". This tab only reads that file.",
