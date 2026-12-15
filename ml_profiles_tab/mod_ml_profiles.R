@@ -697,10 +697,18 @@ ml_profiles_server <- function(id, data = NULL, results = NULL) {
     })
     
     # ---- Methods ------------------------------------------------------------
+    
     output$methods <- renderUI({
       ks <- as.data.frame(res$k_selection)
       ari <- res$bootstrap_ari
       st <- res$settings
+      created_text <- if (inherits(res$created, c("Date", "POSIXt"))) {
+        format(res$created, "%b %d, %Y")
+      } else if (!is.null(res$created)) {
+        as.character(res$created)
+      } else {
+        "on an unknown date"
+      }
       imp <- as.data.frame(res$importance_by_cluster, check.names = FALSE)
       tops <- vapply(seq_len(nrow(imp)), function(i)
         names(which.max(unlist(imp[i, ml$features]))), "")
@@ -825,11 +833,11 @@ ml_profiles_server <- function(id, data = NULL, results = NULL) {
                 tags$li(strong("Time mismatch."), " ACS 2020\u20132024 is paired with air and asthma",
                         " averages for 2020\u20132022."))
             ),
-            accordion_panel(
+                        accordion_panel(
               "Reproducing these results",
               p("All numbers come from ", code("sdoh_cluster_asthma_model.R"), " in the repo root,",
                 " which writes ", code("ml_output/ml_results.rds"), ". This tab only reads that file.",
-                sprintf(" Results file created %s.", format(res$created %||% NA, "%b %d, %Y")))
+                " Results file created ", created_text, ".")
             )
           )
       )
