@@ -1,0 +1,25 @@
+---
+title: "Final Project Writeup"
+subtitle: "Statistical Programming Paradigms and Workflows (BSPH 140.777)"
+author: "Team Git Committee"
+format:
+  pdf:
+    documentclass: article
+    papersize: letter
+    geometry:
+      - margin=0.8in
+    fontsize: 11pt
+    linestretch: 1.05
+    colorlinks: false
+    toc: false
+header-includes:
+  - |
+    \usepackage{etoolbox}
+    \usepackage{needspace}
+    \BeforeBeginEnvironment{Shaded}{\par\noindent\begin{minipage}{\linewidth}}
+    \AfterEndEnvironment{Shaded}{\end{minipage}}
+engine: knitr
+execute:
+  echo: true
+  warning: false
+---
