@@ -95,9 +95,8 @@ From coding our final product, the team learned how to work with API keys, integ
 
 ## Change with More Time
 
-- Further exploration into the hospitalization trends at the county level and nationally.
+With additional time, we would love to explore hospitalization trends at the county and national level. We also expect a more efficient and predictive model with more variables (housing, race, access to care, smoking, short-term pollution spikes). We would love to explore additional data and its impact on the predictive performance of our asthma prevalence model.
 
-- Further retrieving other data to increase the efficiency of our model.
 
 ## Contributions
 
@@ -107,9 +106,13 @@ From coding our final product, the team learned how to work with API keys, integ
 
 - **Steph**: Team leader, GitHub repository owner, controlled proposal/writeup files, created Shiny app skeleton + integrated team member's plots to the dashboard. Additionally helped with the machine learning and project write-up. 
 
-- **Ania**: 
+- **Ania**: My contributions included collecting and processing county-level air quality data (PM2.5 and ozone) and assisting with the socioeconomic data from the U.S. Census Bureau's American Community Survey (ACS). I also documented data sources and limitations and created the final project presentation slides, organizing the project's methods, findings, and conclusions.
 
-- **Eva**: 
+- **Eva**: Imported and cleaned census data to incorporate demographic and socioeconomic factors into analysis. Conducted machine learning analysis by clustering counties into community profiles, built a random forest model to predict asthma prevalence, and used SHAP analysis to explore how each factor contributed to prediction. Created “Air Quality Prediction" tab on the Shiny dashboard to illustrate findings. Covered machine learning contribution in project write-up.
+
+## AI Acknowledgement
+
+We used generative AI in dashboard development, which helped us expand beyond the Shiny skills we learned in class. We also used AI to draft and debug select sections of R code throughout our project. Our team reviewed, ran and verified all code and results, made the final analytic decisions, and took full responsibility for the work.
 
 
 
