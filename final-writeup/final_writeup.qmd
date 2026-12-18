@@ -23,3 +23,99 @@ execute:
   echo: true
   warning: false
 ---
+
+**Link to Shiny Dashboard**: https://01a27ab5-f419-7d97-4bb4-39d6ade87713.share.connect.posit.cloud/ 
+
+## Question and context
+
+Our project sought to explore and answer the following research question: is there an association between air quality and asthma flare-ups in the United States at the state level? Additionally, do socioeconomic factors such as poverty, income, and health insurance coverage modify the relationship between air quality and asthma prevalence at the county level?
+
+There are many previous works involved with working with the air quality index and asthma or respiratory flare ups. The Air Quality Index (AQI) has been used as an indicator of air quality and provides behavioral recommendations to reduce exposure and therefore harm. The University of Pittsburgh has conducted a test for association between the AQI and childhood asthma flare ups resulting in emergency department visits and hospitalizations. They used data from the Environmental Protective Agency (EPA) which was obtained for Allegheny County, Pennsylvania. They found that the AQI was associated with asthma flare ups among children in Allegheny County, primarily affecting Black and younger children.[^1]
+
+Another group assessed associations between emergency room visits for asthma and chronic obstructive pulmonary disease (COPD) with the zip code level of exposure to criteria air pollutants in New York State. This study utilizes the EPA’s National Emission Inventory database and ER visits to assess the correlation between both the chronic (asthma and COPD) and acute (asthma attacks) events that lead to ER visits. This study was limited to using only point source (fixed, stationary industrial and commercial facilities that release emissions) exposure data to be able to use the ER data at a zip code level.[^2] This study also adjusted the data on the poverty rates by zip code.
+
+Throughout the existing literature, a consistent finding emerges—poor air quality has a significant association with increased emergency department visits and hospitalizations for asthma and other respiratory conditions. Short-term exposure to air pollutants especially contribute to these adverse health outcomes, resulting in substantial healthcare utilization and socioeconomic burden.[^3]
+
+Through our EDA, we definitely found a few insights. First, we found little evidence of an association between annual air quality and asthma outcomes at the state level (correlations between −0.12 and 0.08). PM2.5 levels were generally low and stable, apart from wildfire years in the West (e.g., California and Oregon in 2020), and ozone was consistently highest in the West. Asthma prevalence, however, was highest in New England and Appalachian states, and the highest county-level rates occurred in high-poverty counties that include tribal reservation areas, not in the most polluted areas. Second, asthma hospitalizations fell by nearly half in 2020, which is most likely explained by the COVID-19 pandemic and not by changes in air quality. 
+
+These patterns suggest that annual, state-level pollution averages may be too coarse to capture short-term pollution effects, and that socioeconomic factors may play a larger role in where asthma burden is concentrated, which motivated our machine learning analysis.
+
+Through our machine learning analysis, we found that 55-77% of what drove our model's asthma predictions is socioeconomic (poverty, income, insurance, education) in every profile. Air pollution, however, accounts for only 14–18%. Overall, asthma burden follows social conditions more than measured pollution. At the county level, where asthma is highest tracks poverty, income and insurance more closely than outdoor PM2.5 or ozone. Air quality policy on its own would miss much of where the burden sits.
+
+## Data
+
+The data for the asthma-related metrics that were reported on the dashboard, such as emergency department visits and prevalence, were retrieved from the Centers for Disease Control and Prevention’s (CDC) National Environmental Public Health Tracking Network API. County-level and State level data for the data were retrieved as JSON from the API, imported into R, and then the data was cleaned. For the data cleaning, columns containing empty values for all observations were removed, along with columns containing any repeating information. After the data was cleaned and the columns with the required information were retained, the data was then turned into a CSV file to be merged with the air quality dataset. Limitations that affect the interpretation of some of the retrieved data are that the estimated asthma prevalences at the county level are model-based. Other limitations are that for county-level emergency metrics, statistics are only available for some states.
+
+The data for the air-quality metrics were also retrieved from the Centers for Disease Control and Prevention’s (CDC) National Environmental Public Health Tracking Network API, and the data was retrieved as JSON and imported into R.
+
+The socioeconomic and demographic data were obtained from the U.S. Census Bureau's 2024 American Community Survey (ACS) 5-Year Estimates. Data were collected programmatically using the Census API in R and included eight county-level variables: total population, median age, percentage of the population under 18, percentage aged 65 and older, median household income, poverty rate, uninsured rate, and percentage of adults with a bachelor's degree or higher. The data were organized by county using state and county FIPS codes, allowing them to be merged with the air quality and asthma datasets. Margins of error (MOEs) were also retained to account for uncertainty in the survey estimates.
+
+Several limitations should be considered when interpreting these data. Because the ACS is based on survey responses rather than a complete population count, its estimates are subject to sampling error. Additionally, the five-year estimates combine data collected over multiple years and may not accurately represent conditions in a particular year. Some variables also contained missing values or unavailable margins of error. Finally, county-level aggregation can mask socioeconomic differences within individual counties, and differences in the time periods covered by the Census, air quality, and asthma datasets may limit direct comparisons.
+
+## Methods and integration
+
+- **Functional Programming**: Functional Programming was applied by using reusable functions to extract data from the API’s, such as the air quality API. We also used purrr:reduce() to combine the air quality, asthma, and census data to complete the machine learning model. We used functional programming to automate repeated machine learning computations and functional operations throughout our Shiny app. For example, the dashboard heavily utilized our created ```load_project_data()``` helper function that also uses ```read_one()``` within ```lapply(files, read_one)``` to read all of the project's data into the app at once. 
+
+- **Declarative Programming**: Declarative programming was utilized throughout the entire project. For example, for much of the data cleaning and EDA, functions from the dplyr, tidyverse, and ggplot2 packages were used. An example of this was utilizing the filter function to exclude missing values from the imported datasets. 
+
+- **Machine Learning**: A batch R script written in a functional style runs the analysis, where dplyr pipelines join and clean the county data, and small single-purpose functions run k-means clustering on social determinants of health, train a random forest to predict asthma (tested on held-out states), and compute permutation importance and SHAP values with vectorized matrix operations. The dashboard tab uses Shiny's reactive, modular style, which updates the map, county breakdowns, and profile summaries automatically when a user picks a state, a coloring, or a county. The machine learning and dashboard connect through one saved results file, ml_results.rds, so models are trained once and reproducibly, and the app loads instantly without retraining.
+
+These paradigms all worked together to answer our scientific question, create the figures that are presented in our Shiny dashboard, and to create the prediction model that was integrated into our dashboard. 
+
+## Product and Results
+
+The final product is an interactive Shiny app with multiple pages that allows the user to select the information that they are interested in viewing, the metrics that they are interested in,  and to access our predictive model. Information about how to use the model, key results, limitations, and information for interpretations of variables is contained in each of the pages of our dashboard.
+
+The first page is a general overview page of the topic with motivations for the creation of the dashboard and an interactive plot where users can view states with the highest asthma prevalence, PM2.5, and ozone levels. The second page contains a dynamic map to show the county-level prevalence rates retrieved from the CDC API. The third page and fourth page are air quality data and emergency data metric explorers, respectively. Both of these pages contain interactive plots where the user can select the state, pollutant, and measurements that they are interested in, and this will change the data portrayed. All of our plots were created using the plotly package, which allows users to hover over the data points to view information on the data points such as the state, county, or data value for the metric of interest. Finally, the “About” tab contains information on how the variables should be interpreted and information about how the data we retrieved was collected. 
+
+The "Air Quality Predictions" tab sorts 3,048 U.S. counties into four community profiles based on social determinants of health (urban affluent, middle-income, older rural, and high poverty with low insurance) and predicts each county's asthma prevalence from those factors plus PM2.5 and ozone. Users can filter the profile map by state, recolor it to show observed asthma, the gap between observed and predicted asthma, or the influence of any single factor, and click a county to see what drives its prediction. For example, poverty (19.7%) raises Baltimore City's predicted asthma by 0.25 percentage points, while its PM2.5 lowers it by 0.12. Tested on states it never saw, the random forest explains 30% of county-to-county variation in asthma (R² = 0.30, vs. 0.25 for linear regression). Across all four profiles, socioeconomic factors account for 57–77% of what drives predictions, and air pollution for only 14–18%. High-poverty counties average 10.9% asthma prevalence vs. 10.0% in affluent counties despite nearly identical PM2.5 (7.8 vs. 7.9 µg/m³), and only older, rural counties show a clear PM2.5–asthma association (+0.065 points per µg/m³, 95% CI 0.017–0.113), which suggests air quality interventions may matter most in particular community types.
+
+## Verification
+
+Rendering the page and pushing edits were used to check whether the code and the product worked as intended. Drafts of the EDA were created before the code was edited to be integrated into the interactive Shiny app. The code for the data retrieval and cleaning was checked by creating local data sets that were finalized before being pushed to the repository as a CSV. We evaluated the asthma prediction model with leave-states-out cross-validation, and random forest beat linear regression and a national-average baseline (R² 0.30 vs. 0.25 and 0.00). Bootstrap refits reproduced the same county profiles (adjusted Rand index 0.89).
+
+## Challenges and Limitations
+
+### Prediction Limitations
+
+It should be noted that there are some limitations to our prediction model. First, it is important to recognize that our machine learning algorithm models associations and not causation. Secondly, the team would like to emphasize that the model utilizes county-level data, meaning that model findings apply only at the population level and inferences should not be made about individuals. When understanding the population-level implications of our model, it should also be reported that the emergency metrics data were limited for some states and counties, as this data was from the state or county local health departments. This missingness can impact the generalizations that can be made at the national level. Additionally, the asthma data utilized by the model are themselves modeled estimates from the CDC using collected demographic and poverty data. This may result in a biased overestimation of the importance of poverty as a feature when conducting feature importance analysis. There are also missing variables within the modeled dataset, namely race and ethnicity, urbanicity, housing quality, smoking, and healthcare access. Finally, there is a time period mismatch between the American Community Survey (ACS) dataset and the air and asthma dataset. Our data sources didn’t cover exactly the same period. The CDC air quality and asthma data both cover 2016-2022, so those two are aligned with each other. The ACS socioeconomic indicators come from the 2024 5-year estimates, which pool 2020-2024. So the windows overlap in 2020-2022 but aren't identical. We're relating asthma and air quality over seven years to socioeconomic conditions measured mostly in the later period. We assumed county-level socioeconomic conditions change slowly enough that this is a reasonable approximation.
+
+Some technical challenges that the team faced include troubleshooting merge conflicts, editing the Shiny dashboard, and fixing slow heatmaps. With 5 team members committing and pushing to GitHub, there were many times when merge conflicts would occur. This required in-person communication to discuss version changes and occasional debugging when terminal git commands were unsuccessful. Editing and data integration onto the Shiny dashboard was challenging in the beginning. There were some obstacles in formatting and making sure the toggle filters the datasets correctly. It was helpful to build each tab on our dashboard one component at a time, with constant rendering and testing. The “Asthma Prevalence” tab was particularly difficult to integrate onto the dashboard, and it was initially very slow. However, the team was able to optimize the heatmap pipeline to become more efficient, and the lag decreased significantly.
+
+## Incomplete and Uncertain
+
+- Our data does not span the years 2023-2026, and this means that our results are not representative of the most recent trends in the asthma/socioeconomic status/airquality associations.
+
+- We excluded Connecticut because its county boundaries differ between the census and air quality files.
+
+## Lessons Learned
+
+From coding our final product, the team learned how to work with API keys, integrate multiple datasets, and construct a Shiny app from scratch. More importantly, this project emphasized the importance of version control and documentation to ensure reproducibility of the app when working with multiple team members. It was important to maintain communication among the team when coordinating tasks and troubleshooting conflicts that arose during the Shiny app creation. When the team encountered obstacles such as time period mismatches and limited asthma data availability, it was crucial to be adaptable when unexpected problems arose. 
+
+## Change with More Time
+
+- Further exploration into the hospitalization trends at the county level and nationally.
+
+- Further retrieving other data to increase the efficiency of our model.
+
+## Contributions
+
+- **Fabiana**: Importing, retrieval, and cleaning of the asthma-related outcomes and metrics dataset. EDA drafting and creation, EDA  integration into the shiny dashboard, and contribution to the project write-up.
+
+- **Allison**: Conducting EDA on state-level and county-level air quality data, constructing asthma prevalence heatmaps, integration of asthma prevalence heatmap, air quality explorer, and emergency department metrics pages, project write-up (challenges, limitations, and lessons learned).
+
+- **Steph**: Team leader, GitHub repository owner, controlled proposal/writeup files, created Shiny app skeleton + integrated team member's plots to the dashboard. Additionally helped with the machine learning and project write-up. 
+
+- **Ania**:
+
+- **Eva**: 
+
+
+
+[^1]: Rosser F, Han YY, Rothenberger SD, Forno E, Mair C, Celedón JC. Air quality index and emergency department visits and hospitalizations for childhood asthma. Ann Am Thorac Soc. 2022;19(7):1139-1148. doi:10.1513/AnnalsATS.202105-539OC
+
+[^2]: Lebbie TS, Jones LE, Madani NA, Carpenter DO. Associations between emergency room visits for respiratory diseases and exposure to zip code-level criteria air pollutants in New York State. Atmosphere. 2026;17(3):322. doi:10.3390/atmos17030322
+
+[^3]: Zheng XY, Ding H, Jiang LN, et al. Association between air pollutants and asthma emergency room visits and hospital admissions in time series studies: a systematic review and meta-analysis. PLoS One. 2015;10(9):e0138146. doi:10.1371/journal.pone.0138146
+
+
