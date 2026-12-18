@@ -24,7 +24,7 @@ execute:
   warning: false
 ---
 
-**Link to Shiny Dashboard**: https://01a27ab5-f419-7d97-4bb4-39d6ade87713.share.connect.posit.cloud/ 
+**Link to Shiny Dashboard**: https://01a27ab5-f419-7d97-4bb4-39d6ade87713.share.connect.posit.cloud/
 
 ## Question and context
 
@@ -78,9 +78,10 @@ Rendering the page and pushing edits were used to check whether the code and the
 
 ### Prediction Limitations
 
-It should be noted that there are some limitations to our prediction model. First, it is important to recognize that our machine learning algorithm models associations and not causation. Secondly, the team would like to emphasize that the model utilizes county-level data, meaning that model findings apply only at the population level and inferences should not be made about individuals. When understanding the population-level implications of our model, it should also be reported that the emergency metrics data were limited for some states and counties, as this data was from the state or county local health departments. This missingness can impact the generalizations that can be made at the national level. Additionally, the asthma data utilized by the model are themselves modeled estimates from the CDC using collected demographic and poverty data. This may result in a biased overestimation of the importance of poverty as a feature when conducting feature importance analysis. There are also missing variables within the modeled dataset, namely race and ethnicity, urbanicity, housing quality, smoking, and healthcare access. Finally, there is a time period mismatch between the American Community Survey (ACS) dataset and the air and asthma dataset. Our data sources didn’t cover exactly the same period. The CDC air quality and asthma data both cover 2016-2022, so those two are aligned with each other. The ACS socioeconomic indicators come from the 2024 5-year estimates, which pool 2020-2024. So the windows overlap in 2020-2022 but aren't identical. We're relating asthma and air quality over seven years to socioeconomic conditions measured mostly in the later period. We assumed county-level socioeconomic conditions change slowly enough that this is a reasonable approximation.
+Our first approach, predicting county air quality directly from census data, explained only 19% of the variation in PM2.5 and none for ozone. So we used clustering to describe community types and look for patterns within them rather than relying on prediction alone. Firstly, it is important to recognize that our machine learning algorithm models associations and not causation. Secondly, the team would like to emphasize that the model utilizes county-level data, meaning that model findings apply only at the population level and inferences should not be made about individuals. When understanding the population-level implications of our model, it should also be reported that the emergency metrics data were limited for some states and counties, as this data was from the state or county local health departments. This missingness can impact the generalizations that can be made at the national level. Additionally, the asthma data utilized by the model are themselves modeled estimates from the CDC using collected demographic and poverty data. This may result in a biased overestimation of the importance of poverty as a feature when conducting feature importance analysis. There are also missing variables within the modeled dataset, namely race and ethnicity, urbanicity, and housing statistics. Finally, there is a time period mismatch between the American Community Survey (ACS) dataset and the air and asthma dataset. Our data sources didn’t cover the same period. The CDC air quality and asthma data both cover 2016-2022, so those two are aligned with each other. The ACS socioeconomic indicators come from the 2024 5-year estimates, which pool 2020-2024. So the windows overlap in 2020-2022 but aren't identical. We're relating asthma and air quality over seven years to socioeconomic conditions measured mostly in the later period. We assumed county-level socioeconomic conditions change slowly enough that this is a reasonable approximation.
 
 Some technical challenges that the team faced include troubleshooting merge conflicts, editing the Shiny dashboard, and fixing slow heatmaps. With 5 team members committing and pushing to GitHub, there were many times when merge conflicts would occur. This required in-person communication to discuss version changes and occasional debugging when terminal git commands were unsuccessful. Editing and data integration onto the Shiny dashboard was challenging in the beginning. There were some obstacles in formatting and making sure the toggle filters the datasets correctly. It was helpful to build each tab on our dashboard one component at a time, with constant rendering and testing. The “Asthma Prevalence” tab was particularly difficult to integrate onto the dashboard, and it was initially very slow. However, the team was able to optimize the heatmap pipeline to become more efficient, and the lag decreased significantly.
+
 
 ## Incomplete and Uncertain
 
@@ -106,7 +107,7 @@ From coding our final product, the team learned how to work with API keys, integ
 
 - **Steph**: Team leader, GitHub repository owner, controlled proposal/writeup files, created Shiny app skeleton + integrated team member's plots to the dashboard. Additionally helped with the machine learning and project write-up. 
 
-- **Ania**:
+- **Ania**: 
 
 - **Eva**: 
 
